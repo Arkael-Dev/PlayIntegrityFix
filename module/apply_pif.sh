@@ -16,6 +16,15 @@ if [ "$1" = "unlock" ]; then
 fi
 
 [ -f "$LOCK" ] && [ -f "$MASTER" ] || exit 0
+# Samakan SECURITY_PATCH spoof bila lebih tua dari patch sistem
+SYS_PATCH="$(getprop ro.build.version.security_patch)"
+PIF_PATCH="$(grep '^SECURITY_PATCH=' "$MASTER" | cut -d= -f2)"
+if [ -n "$SYS_PATCH" ] && [ -n "$PIF_PATCH" ]; then
+    NEWER="$(printf '%s\n%s\n' "$PIF_PATCH" "$SYS_PATCH" | sort | tail -1)"
+    if [ "$NEWER" != "$PIF_PATCH" ]; then
+        sed -i "s/^SECURITY_PATCH=.*/SECURITY_PATCH=$NEWER/" "$MASTER"
+    fi
+fi
 unlock_file
 cp -f "$MASTER" "$PIF" && chmod 644 "$PIF"
 lock_file
