@@ -15,7 +15,7 @@
   header { text-align: center; padding: 18px 0 8px; }
   .logo {
     width: 84px; height: 84px; border-radius: 50%;
-    border: 2px solid #a855f7; box-shadow: 0 0 24px rgba(168,85,247,.45);
+    border: 2px solid #a855f7; 
     object-fit: cover;
   }
   h1 { font-size: 24px; font-weight: 800; margin-top: 14px; }
@@ -86,15 +86,14 @@
 
   body { padding-bottom: 96px; }
   .tabpane { display: none; }
-  .tabpane.active { display: block; animation: paneIn .25s ease; }
-  @keyframes paneIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .tabpane.active { display: block; }
   .bottomnav {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px;
     width: min(560px, calc(100% - 24px)); z-index: 50;
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-    background: rgba(24,14,40,.92); backdrop-filter: blur(14px);
+    background: #180e28;
     border: 1px solid rgba(168,85,247,.45); border-radius: 20px; padding: 8px;
-    box-shadow: 0 12px 32px rgba(0,0,0,.5);
+    
   }
   .bottomnav button {
     border: 0; border-radius: 14px; padding: 10px 4px; cursor: pointer;
