@@ -77,3 +77,30 @@ for pkg in com.google.android.gms com.android.vending; do
         done
     done
 done
+
+# --- Arkael Play Integrity Fix: keybox + pif.prop otomatis ---
+ui_print " "
+ui_print "*********************************************"
+ui_print "  Arkael Play Integrity Fix"
+ui_print "  Dev asli / Original devs: chiteroman, KOWX712"
+ui_print "*********************************************"
+DATA="/data/adb/arkael_pif"
+TS_DIR="/data/adb/tricky_store"
+mkdir -p "$DATA" "$TS_DIR"
+if [ ! -f "$DATA/pif.prop" ]; then
+    cp -af "$MODPATH/pif.prop" "$DATA/pif.prop"
+fi
+touch "$DATA/lock"
+if [ -f "$MODPATH/keybox.xml" ]; then
+    if [ -f "$TS_DIR/keybox.xml" ] && ! cmp -s "$TS_DIR/keybox.xml" "$MODPATH/keybox.xml"; then
+        cp -af "$TS_DIR/keybox.xml" "$TS_DIR/keybox.xml.bak"
+        ui_print "- Keybox lama dibackup / Old keybox backed up: keybox.xml.bak"
+    fi
+    cp -af "$MODPATH/keybox.xml" "$TS_DIR/keybox.xml"
+    chmod 600 "$TS_DIR/keybox.xml"
+    ui_print "- Keybox terpasang / installed: $TS_DIR/keybox.xml"
+fi
+chmod 755 "$MODPATH/apply_pif.sh"
+sh "$MODPATH/apply_pif.sh"
+ui_print "- Fingerprint terpasang / installed: /data/adb/pif.prop (terkunci / locked)"
+ui_print "- Reboot untuk menerapkan / Reboot to apply."

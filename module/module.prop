@@ -1,7 +1,6 @@
 id=playintegrityfix
-name=Play Integrity Fix [INJECT]
+name=Arkael Play Integrity Fix
 version=v4.9-inject-s
 versionCode=490
-author=chiteroman, KOWX712
+author=chiteroman, KOWX712, Arkael
 description=Universal modular fix for Play Integrity on devices running Android 8-17
-updateJson=https://fastly.jsdelivr.net/gh/KOWX712/playintegrityfix@inject_s/update.json
