@@ -10,14 +10,11 @@ unlock_file() { chattr -i "$PIF" 2>/dev/null || busybox chattr -i "$PIF" 2>/dev/
 lock_file()   { chattr +i "$PIF" 2>/dev/null || busybox chattr +i "$PIF" 2>/dev/null; }
 
 if [ "$1" = "unlock" ]; then
-    unlock_file
-    rm -f "$LOCK" "$PIF"
+    un    rm -f "$LOCK" "$PIF"
     exit 0
 fi
 
 [ -f "$LOCK" ] && [ -f "$MASTER" ] || exit 0
-unlock_file
-if [ "$MASTER" != "$PIF" ]; then cp -f "$MASTER" "$PIF"; fi
+unif [ "$MASTER" != "$PIF" ]; then cp -f "$MASTER" "$PIF"; fi
 chmod 644 "$PIF"
-lock_file
 exit 0
