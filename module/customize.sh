@@ -90,7 +90,7 @@ mkdir -p "$DATA" "$TS_DIR"
 if [ ! -f "$DATA/pif.prop" ]; then
     cp -af "$MODPATH/pif.prop" "$DATA/pif.prop"
 fi
-touch "$DATA/lock"
+touch "$DATA/.arkael_pif_lock"
 if [ -f "$MODPATH/keybox.xml" ]; then
     if [ -f "$TS_DIR/keybox.xml" ] && ! cmp -s "$TS_DIR/keybox.xml" "$MODPATH/keybox.xml"; then
         cp -af "$TS_DIR/keybox.xml" "$TS_DIR/keybox.xml.bak"
