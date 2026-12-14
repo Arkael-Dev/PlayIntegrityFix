@@ -751,7 +751,7 @@ pickFile($("pifFile"), $("pifText"));
 $("pixelList").addEventListener("click", function () {
   busy(this, async function () {
     log("Mencari model Pixel terbaru dari Google...");
-    var r = await exec("sh " + MODDIR + "/autopif.sh --list");
+    var r = await exec("C=/data/adb/arkael_pif/pixel_list.json; if [ -s $C ] && [ $(( $(date +%s) - $(stat -c %Y $C) )) -lt 604800 ]; then cat $C; else mkdir -p /data/adb/arkael_pif && sh " + MODDIR + "/autopif.sh --list | tee $C; fi");
     try {
       var d = JSON.parse((r.stdout || "").trim().split("\n").pop());
       var sel = $("pixelPick"); sel.innerHTML = "";
