@@ -136,13 +136,7 @@ esac
 pifProp="$MODDIR/pif.prop"
 [ -f "/data/adb/pif.prop" ] && pifProp="/data/adb/pif.prop"
 spoofConfig="spoofBuild spoofProps spoofProvider spoofSignature spoofVendingBuild spoofVendingSdk DEBUG"
-for config in $spoofConfig; do
-	if grep -qE "$config=(true|1)" "$pifProp"; then
-		eval "$config=true"
-	else
-		eval "$config=false"
-	fi
-done
+spoofBuild=true; spoofProps=true; spoofProvider=false; spoofSignature=false; spoofVendingBuild=true; spoofVendingSdk=false; DEBUG=false
 
 echo "- Dumping values to pif.prop ..."
 echo ""
