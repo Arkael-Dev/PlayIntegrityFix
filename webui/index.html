@@ -160,6 +160,11 @@
   <section class="card tabpane" data-pane="pif">
     <h2><span data-i18n="pifTitle"></span> <span id="lockBadge"></span></h2>
     <p class="note" data-i18n="pifNote"></p>
+    <div class="btnrow">
+      <select id="pixelPick" style="flex:1;padding:12px;border-radius:12px"></select>
+      <button class="btn outline" id="pixelList" type="button">Cari Model Pixel</button>
+    </div>
+    <button class="btn" id="pixelApply" type="button">Ambil Fingerprint Model Terpilih</button>
     <textarea id="pifText" spellcheck="false"></textarea>
     <div class="btnrow">
       <label class="btn outline"><span data-i18n="btnPick"></span><input type="file" id="pifFile"></label>
@@ -744,6 +749,32 @@ function pickFile(inp, ta) {
   });
 }
 pickFile($("pifFile"), $("pifText"));
+$("pixelList").addEventListener("click", function () {
+  busy(this, async function () {
+    log("Mencari model Pixel terbaru dari Google...");
+    var r = await exec("sh " + MODDIR + "/autopif.sh --list");
+    try {
+      var d = JSON.parse((r.stdout || "").trim().split("\n").pop());
+      var sel = $("pixelPick"); sel.innerHTML = "";
+      d.model.forEach(function (m, i) {
+        var o = document.createElement("option");
+        o.value = d.product[i]; o.textContent = m + " (" + d.product[i] + ")";
+        sel.appendChild(o);
+      });
+      log("Ketemu " + d.model.length + " model Pixel. Pilih lalu tekan Ambil Fingerprint.");
+    } catch (e) { log("Gagal cari model: " + (r.stderr || r.stdout || e)); }
+  });
+});
+$("pixelApply").addEventListener("click", function () {
+  busy(this, async function () {
+    var prod = $("pixelPick").value;
+    if (!prod) { log("Cari model dulu, lalu pilih modelnya."); return; }
+    log("Mengambil fingerprint " + prod + " dari Google...");
+    var r = await exec("chattr -i /data/adb/pif.prop 2>/dev/null; PRODUCT='" + prod + "' sh " + MODDIR + "/autopif.sh; cp -af /data/adb/pif.prop " + MASTER + " && touch " + LOCK + " && " + APPLY + " && echo ARKAEL_OK");
+    log(r.stdout.indexOf("ARKAEL_OK") >= 0 ? "Fingerprint terpasang. Reboot lalu cek Strong." : "Gagal: " + (r.stderr || r.stdout || ""));
+    await refresh();
+  });
+});
 pickFile($("kbFile"), $("kbText"));
 
 $("pifLoad").addEventListener("click", function () {
