@@ -802,10 +802,13 @@ $("pixelList").addEventListener("click", function () {
 $("pixelApply").addEventListener("click", function () {
   busy(this, async function () {
     var prod = $("pixelPick").value;
+    var model = $("pixelPick").options[$("pixelPick").selectedIndex].textContent.replace(/ \(.*\)$/, "");
     if (!prod) { log("Cari model dulu, lalu pilih modelnya."); return; }
     log("Mengambil fingerprint " + prod + " dari Google...");
-    var r = await exec("chattr -i /data/adb/pif.prop 2>/dev/null; PRODUCT='" + prod + "' sh " + MODDIR + "/autopif.sh; cp -af /data/adb/pif.prop " + MASTER + " && touch " + LOCK + " && " + APPLY + " && echo ARKAEL_OK");
+    var r = await exec("chattr -i /data/adb/pif.prop 2>/dev/null; PRODUCT='" + prod + "' MODEL='" + model + "' sh " + MODDIR + "/autopif.sh; cp -af /data/adb/pif.prop " + MASTER + " && touch " + LOCK + " && " + APPLY + " && echo ARKAEL_OK");
     log(r.stdout.indexOf("ARKAEL_OK") >= 0 ? "Fingerprint terpasang. Reboot lalu cek Strong." : "Gagal: " + (r.stderr || r.stdout || ""));
+    var lr = await exec("cat " + MASTER + " 2>/dev/null || cat " + PIF + " 2>/dev/null");
+    if (lr.stdout) $("pifText").value = lr.stdout;
     await refresh();
   });
 });
