@@ -770,7 +770,7 @@ $("pixelApply").addEventListener("click", function () {
     var model = $("pixelPick").options[$("pixelPick").selectedIndex].textContent.replace(/ \(.*\)$/, "");
     if (!prod) { log("Cari model dulu, lalu pilih modelnya."); return; }
     log("Mengambil fingerprint " + prod + " dari Google...");
-    var r = await exec("chattr -i /data/adb/pif.prop 2>/dev/null; PRODUCT='" + prod + "' MODEL='" + model + "' sh " + MODDIR + "/autopif.sh; cp -af /data/adb/pif.prop " + MASTER + " && touch " + LOCK + " && " + APPLY + " && echo ARKAEL_OK");
+    var r = await exec("chattr -i /data/adb/pif.prop 2>/dev/null; PRODUCT='" + prod + "' MODEL='" + model + "' sh " + MODDIR + "/autopif.sh; touch " + LOCK + " && " + APPLY + " && echo ARKAEL_OK");
     log(r.stdout.indexOf("ARKAEL_OK") >= 0 ? "Fingerprint terpasang. Reboot lalu cek Strong." : "Gagal: " + (r.stderr || r.stdout || ""));
     var lr = await exec("cat " + MASTER + " 2>/dev/null || cat " + PIF + " 2>/dev/null");
     if (lr.stdout) $("pifText").value = lr.stdout;
@@ -793,7 +793,7 @@ $("pifSave").addEventListener("click", function () {
     var text = $("pifText").value.trim();
     if (!/FINGERPRINT=/.test(text)) { log(t("logPifInvalid")); return; }
     var cmd =
-      "mkdir -p " + DATA + " && echo '" + b64(text + "\n") + "' | base64 -d > " + MASTER +
+      "chattr -i " + MASTER + " 2>/dev/null; mkdir -p " + DATA + " && echo '" + b64(text + "\n") + "' | base64 -d > " + MASTER +
       " && chmod 644 " + MASTER + " && touch " + LOCK + " && " + APPLY +
       " && cmp -s " + MASTER + " " + PIF + " && echo SAME";
     var r = await exec(cmd);
@@ -805,7 +805,7 @@ $("pifSave").addEventListener("click", function () {
 $("pifDefault").addEventListener("click", function () {
   busy(this, async function () {
     var cmd =
-      "mkdir -p " + DATA + " && cp -af " + MODDIR + "/pif.prop " + MASTER +
+      "chattr -i " + MASTER + " 2>/dev/null; mkdir -p " + DATA + " && cp -af " + MODDIR + "/pif.prop " + MASTER +
       " && chmod 644 " + MASTER + " && touch " + LOCK + " && " + APPLY + " && cat " + MASTER;
     var r = await exec(cmd);
     if (r.stdout) $("pifText").value = r.stdout;

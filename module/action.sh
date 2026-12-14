@@ -22,7 +22,7 @@ while true; do
   esac
 done
 case "$sel" in
-  0) chattr -i /data/adb/pif.prop 2>/dev/null; sh "$MODDIR/autopif.sh"; cp -af /data/adb/pif.prop /data/adb/pif.prop; touch /data/adb/.arkael_pif_lock; sh "$MODDIR/apply_pif.sh"; echo "Selesai. Reboot." ;;
+  0) chattr -i /data/adb/pif.prop 2>/dev/null; sh "$MODDIR/autopif.sh"; touch /data/adb/.arkael_pif_lock; sh "$MODDIR/apply_pif.sh"; echo "Selesai. Reboot." ;;
   1) sh "$MODDIR/autopif.sh" --list; echo "Pilih model lewat WebUI tab Fingerprint." ;;
   2) curl -fsSL -o /data/local/tmp/kb.xml "https://keybox.hzzmonet.io.vn/api/download?profile=rkp" && grep -q AndroidAttestation /data/local/tmp/kb.xml && cp -af /data/adb/tricky_store/keybox.xml /data/adb/tricky_store/keybox.xml.bak && cp -af /data/local/tmp/kb.xml /data/adb/tricky_store/keybox.xml && chmod 600 /data/adb/tricky_store/keybox.xml && echo "Keybox terpasang. Reboot." ;;
   3) grep -E '^(MODEL|SECURITY_PATCH|FINGERPRINT)=' /data/adb/pif.prop; ls -l /data/adb/tricky_store/keybox.xml ;;

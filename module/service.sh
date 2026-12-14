@@ -64,7 +64,6 @@ done ) &
         sleep 30
         chattr -i /data/adb/pif.prop 2>/dev/null
         if sh "$ARKAEL_MODDIR/autopif.sh" >/dev/null 2>&1 && [ -s /data/adb/pif.prop ]; then
-            cp -af /data/adb/pif.prop /data/adb/pif.prop
             touch /data/adb/.arkael_pif_lock
             sh "$ARKAEL_MODDIR/apply_pif.sh"
             date +%s > "$STAMP"
