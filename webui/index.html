@@ -83,6 +83,26 @@
     white-space: pre-wrap; word-break: break-all; color: #d8b4fe; min-height: 52px;
   }
   footer { text-align: center; color: #7e72ad; font-size: 12px; margin-top: 26px; line-height: 1.7; }
+
+  body { padding-bottom: 96px; }
+  .tabpane { display: none; }
+  .tabpane.active { display: block; animation: paneIn .25s ease; }
+  @keyframes paneIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  .bottomnav {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px;
+    width: min(560px, calc(100% - 24px)); z-index: 50;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    background: rgba(24,14,40,.92); backdrop-filter: blur(14px);
+    border: 1px solid rgba(168,85,247,.45); border-radius: 20px; padding: 8px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.5);
+  }
+  .bottomnav button {
+    border: 0; border-radius: 14px; padding: 10px 4px; cursor: pointer;
+    background: transparent; color: #c4b5fd; font: inherit; font-size: 12px; font-weight: 700;
+  }
+  .bottomnav button.active {
+    background: linear-gradient(135deg,#a855f7,#d946ef); color: #fff;
+  }
 </style>
 </head>
 <body>
@@ -106,7 +126,7 @@
     </div>
   </header>
 
-  <section class="card">
+  <section class="card tabpane" data-pane="home">
     <h2 data-i18n="checkTitle">Cek Integrity</h2>
     <p class="note" data-i18n="checkNote"></p>
     <div class="row"><span class="k"><span class="dot" id="dot-pif"></span><span data-i18n="rowPif"></span></span><span class="v" id="st-pif">-</span></div>
@@ -119,7 +139,7 @@
     <button class="btn" id="btn-check" type="button" data-i18n="btnCheck"></button>
   </section>
 
-  <section class="card">
+  <section class="card tabpane" data-pane="home">
     <h2 data-i18n="strongTitle"></h2>
     <p class="note" data-i18n="strongNote"></p>
     <div class="row"><span class="k"><span class="dot" id="dot-basic"></span>MEETS_BASIC_INTEGRITY</span><span class="v" id="st-basic">-</span></div>
@@ -129,7 +149,7 @@
     <button class="btn outline" id="btn-playstore" type="button" data-i18n="btnPlayStore"></button>
   </section>
 
-  <section class="card">
+  <section class="card tabpane" data-pane="actions">
     <h2 data-i18n="actionsTitle"></h2>
     <button class="btn" id="btn-install" type="button" data-i18n="btnInstall"></button>
     <button class="btn outline" id="btn-refresh" type="button" data-i18n="btnRefresh"></button>
@@ -137,7 +157,7 @@
     <div id="log">...</div>
   </section>
 
-  <section class="card">
+  <section class="card tabpane" data-pane="pif">
     <h2><span data-i18n="pifTitle"></span> <span id="lockBadge"></span></h2>
     <p class="note" data-i18n="pifNote"></p>
     <textarea id="pifText" spellcheck="false"></textarea>
@@ -152,7 +172,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card tabpane" data-pane="keybox">
     <h2 data-i18n="kbTitle"></h2>
     <p class="note" data-i18n="kbNote"></p>
     <textarea id="kbText" spellcheck="false"></textarea>
@@ -165,6 +185,13 @@
     <button class="btn" id="kbDlRkp" type="button" data-i18n="btnKbDlRkp"></button>
     <p class="note" data-i18n="kbDlNote"></p>
   </section>
+
+  <nav class="bottomnav" id="bottomnav">
+    <button type="button" data-tab="home" class="active" data-i18n="tabHome"></button>
+    <button type="button" data-tab="actions" data-i18n="tabActions"></button>
+    <button type="button" data-tab="pif" data-i18n="tabPif"></button>
+    <button type="button" data-tab="keybox" data-i18n="tabKeybox"></button>
+  </nav>
 
   <footer>
     <span data-i18n="footer1"></span><br>
@@ -482,6 +509,17 @@ var KBDL_I18N = {
 };
 for (var lk2 in KBDL_I18N) { if (!I18N[lk2]) I18N[lk2] = {}; for (var kk2 in KBDL_I18N[lk2]) I18N[lk2][kk2] = KBDL_I18N[lk2][kk2]; }
 
+var TAB_I18N = {
+  id:{tabHome:"Beranda",tabActions:"Aksi",tabPif:"Fingerprint",tabKeybox:"Keybox"},
+  en:{tabHome:"Home",tabActions:"Actions",tabPif:"Fingerprint",tabKeybox:"Keybox"},
+  ar:{tabHome:"الرئيسية",tabActions:"إجراءات",tabPif:"البصمة",tabKeybox:"Keybox"},
+  pl:{tabHome:"Start",tabActions:"Akcje",tabPif:"Fingerprint",tabKeybox:"Keybox"},
+  tr:{tabHome:"Ana Sayfa",tabActions:"Islemler",tabPif:"Fingerprint",tabKeybox:"Keybox"},
+  "zh-CN":{tabHome:"主页",tabActions:"操作",tabPif:"指纹",tabKeybox:"Keybox"},
+  "zh-TW":{tabHome:"主頁",tabActions:"操作",tabPif:"指紋",tabKeybox:"Keybox"}
+};
+for (var lk3 in TAB_I18N) { if (!I18N[lk3]) I18N[lk3] = {}; for (var kk3 in TAB_I18N[lk3]) I18N[lk3][kk3] = TAB_I18N[lk3][kk3]; }
+
 var lang = "id";
 try { lang = localStorage.getItem("arkael_pif_lang") || "id"; } catch (e) {}
 if (!I18N[lang]) lang = "id";
@@ -781,7 +819,36 @@ $("kbRestore").addEventListener("click", function () {
   });
 });
 
+var TAB_ORDER = ["home", "actions", "pif", "keybox"];
+var currentTab = "home";
+function showTab(name) {
+  currentTab = name;
+  var panes = document.querySelectorAll(".tabpane");
+  for (var i = 0; i < panes.length; i++) panes[i].classList.toggle("active", panes[i].getAttribute("data-pane") === name);
+  var btns = document.querySelectorAll("#bottomnav button");
+  for (var j = 0; j < btns.length; j++) btns[j].classList.toggle("active", btns[j].getAttribute("data-tab") === name);
+  window.scrollTo(0, 0);
+}
+var navBtns = document.querySelectorAll("#bottomnav button");
+for (var nb = 0; nb < navBtns.length; nb++) {
+  navBtns[nb].addEventListener("click", function () { showTab(this.getAttribute("data-tab")); });
+}
+var touchX = null;
+document.addEventListener("touchstart", function (e) { touchX = e.changedTouches[0].clientX; }, { passive: true });
+document.addEventListener("touchend", function (e) {
+  if (touchX === null) return;
+  var dx = e.changedTouches[0].clientX - touchX;
+  touchX = null;
+  if (Math.abs(dx) < 70) return;
+  var idx = TAB_ORDER.indexOf(currentTab);
+  var rtl = document.documentElement.dir === "rtl";
+  var next = dx < 0 ? idx + (rtl ? -1 : 1) : idx - (rtl ? -1 : 1);
+  if (next >= 0 && next < TAB_ORDER.length) showTab(TAB_ORDER[next]);
+}, { passive: true });
+showTab("home");
+
 applyLang();
+
 refresh();
 </script>
 </body>
