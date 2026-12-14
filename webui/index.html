@@ -682,32 +682,6 @@ function downloadKeybox(profile) {
   };
 }
 $("kbDlRkp").addEventListener("click", function () { busy(this, downloadKeybox("rkp")); });
-async function askAI(question) {
-  var st = lastStatus ? JSON.stringify(lastStatus) : "status belum dibaca";
-  var sys = "Kamu Arkael AI di modul Arkael Integrity Fix. Jawab singkat bahasa Indonesia. Bantu soal Play Integrity BASIC DEVICE STRONG, sertifikat Play Protect Google, fingerprint Pixel, keybox TrickyStore. Status lokal modul: " + st + ". Jangan mengklaim vonis resmi Google dari status lokal; vonis resmi hanya dari Play Store atau aplikasi checker.";
-  var payload = JSON.stringify({model:"arkael-ai",messages:[{role:"system",content:sys},{role:"user",content:question}]});
-  var cmd = "echo " + b64(payload) + " | base64 -d > /data/local/tmp/arkael_ai.json && curl -sS -m 60 -H 'Content-Type: application/json' --data @/data/local/tmp/arkael_ai.json https://arkaelcliper.us.ci/v1/chat/completions";
-  var r = await exec(cmd);
-  try {
-    var d = JSON.parse(r.stdout);
-    return d.choices[0].message.content;
-  } catch (e) { return "Gagal menghubungi Arkael AI: " + (r.stderr || r.stdout || e); }
-}
-$("aiSend").addEventListener("click", function () {
-  busy(this, async function () {
-    var q = $("aiText").value.trim(); if (!q) return;
-    $("aiLog").textContent = "Arkael AI berpikir...";
-    $("aiLog").textContent = await askAI(q);
-  });
-});
-$("aiStrong").addEventListener("click", function () {
-  busy(this, async function () {
-    await refresh();
-    $("aiLog").textContent = "Arkael AI memeriksa status Strong dan sertifikat...";
-    $("aiLog").textContent = await askAI("Periksa kesiapan Strong dan sertifikat Play Protect Google dari status lokal modul saya. Jelaskan yang sudah siap, yang kurang, dan langkah berikutnya.");
-  });
-});
-
 $("btn-check").addEventListener("click", function () { busy(this, refresh); });
 $("btn-strong").addEventListener("click", function () {
   busy(this, async function () {
