@@ -163,7 +163,6 @@
     <button class="btn" id="kbSave" type="button" data-i18n="btnKbSave"></button>
     <button class="btn outline" id="kbRestore" type="button" data-i18n="btnKbRestore"></button>
     <button class="btn" id="kbDlRkp" type="button" data-i18n="btnKbDlRkp"></button>
-    <button class="btn outline" id="kbDlHw" type="button" data-i18n="btnKbDlHw"></button>
     <p class="note" data-i18n="kbDlNote"></p>
   </section>
 
@@ -473,8 +472,8 @@ var STRONG_I18N = {
 for (var lk in STRONG_I18N) { if (!I18N[lk]) I18N[lk] = {}; for (var kk in STRONG_I18N[lk]) I18N[lk][kk] = STRONG_I18N[lk][kk]; }
 
 var KBDL_I18N = {
-  id:{btnKbDlRkp:"Unduh Keybox Strong (RKP)",btnKbDlHw:"Unduh Keybox HW (OEM)",kbDlNote:"Unduh manual dari Keybox Hub. Keybox lama dibackup dulu, yang baru langsung dipasang ke TrickyStore. Reboot sesudahnya.",logKbDlOk:"Keybox baru terpasang. Reboot untuk menerapkan.",logKbDlFail:"Unduh keybox gagal: "},
-  en:{btnKbDlRkp:"Download Strong Keybox (RKP)",btnKbDlHw:"Download HW Keybox (OEM)",kbDlNote:"Manual download from Keybox Hub. Old keybox is backed up first, the new one is installed to TrickyStore. Reboot after.",logKbDlOk:"New keybox installed. Reboot to apply.",logKbDlFail:"Keybox download failed: "},
+  id:{btnKbDlRkp:"Unduh Keybox",btnKbDlHw:"Unduh Keybox HW (OEM)",kbDlNote:"Unduh manual dari Keybox Hub. Keybox lama dibackup dulu, yang baru langsung dipasang ke TrickyStore. Reboot sesudahnya.",logKbDlOk:"Keybox baru terpasang. Reboot untuk menerapkan.",logKbDlFail:"Unduh keybox gagal: "},
+  en:{btnKbDlRkp:"Download Keybox",btnKbDlHw:"Download HW Keybox (OEM)",kbDlNote:"Manual download from Keybox Hub. Old keybox is backed up first, the new one is installed to TrickyStore. Reboot after.",logKbDlOk:"New keybox installed. Reboot to apply.",logKbDlFail:"Keybox download failed: "},
   ar:{btnKbDlRkp:"تنزيل Keybox Strong (RKP)",btnKbDlHw:"تنزيل Keybox HW (OEM)",kbDlNote:"تنزيل يدوي من Keybox Hub. يتم نسخ القديم احتياطيا أولا ثم تثبيت الجديد في TrickyStore. أعد التشغيل بعد ذلك.",logKbDlOk:"تم تثبيت Keybox الجديد. أعد التشغيل للتطبيق.",logKbDlFail:"فشل تنزيل Keybox: "},
   pl:{btnKbDlRkp:"Pobierz Keybox Strong (RKP)",btnKbDlHw:"Pobierz Keybox HW (OEM)",kbDlNote:"Reczne pobieranie z Keybox Hub. Stary keybox jest najpierw kopiowany, nowy instalowany do TrickyStore. Potem uruchom ponownie.",logKbDlOk:"Nowy keybox zainstalowany. Uruchom ponownie.",logKbDlFail:"Pobieranie keyboxa nie powiodlo sie: "},
   tr:{btnKbDlRkp:"Strong Keybox Indir (RKP)",btnKbDlHw:"HW Keybox Indir (OEM)",kbDlNote:"Keybox Hub dan manuel indirme. Eski keybox once yedeklenir, yenisi TrickyStore a kurulur. Sonra yeniden baslatin.",logKbDlOk:"Yeni keybox kuruldu. Uygulamak icin yeniden baslatin.",logKbDlFail:"Keybox indirme basarisiz: "},
@@ -641,7 +640,6 @@ function downloadKeybox(profile) {
   };
 }
 $("kbDlRkp").addEventListener("click", function () { busy(this, downloadKeybox("rkp")); });
-$("kbDlHw").addEventListener("click", function () { busy(this, downloadKeybox("hw")); });
 $("btn-check").addEventListener("click", function () { busy(this, refresh); });
 $("btn-strong").addEventListener("click", function () {
   busy(this, async function () {
