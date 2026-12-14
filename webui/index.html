@@ -120,6 +120,16 @@
   </section>
 
   <section class="card">
+    <h2 data-i18n="strongTitle"></h2>
+    <p class="note" data-i18n="strongNote"></p>
+    <div class="row"><span class="k"><span class="dot" id="dot-basic"></span>MEETS_BASIC_INTEGRITY</span><span class="v" id="st-basic">-</span></div>
+    <div class="row"><span class="k"><span class="dot" id="dot-device"></span>MEETS_DEVICE_INTEGRITY</span><span class="v" id="st-device">-</span></div>
+    <div class="row"><span class="k"><span class="dot" id="dot-strong"></span>MEETS_STRONG_INTEGRITY</span><span class="v" id="st-strong">-</span></div>
+    <button class="btn" id="btn-strong" type="button" data-i18n="btnStrong"></button>
+    <button class="btn outline" id="btn-playstore" type="button" data-i18n="btnPlayStore"></button>
+  </section>
+
+  <section class="card">
     <h2 data-i18n="actionsTitle"></h2>
     <button class="btn" id="btn-install" type="button" data-i18n="btnInstall"></button>
     <button class="btn outline" id="btn-refresh" type="button" data-i18n="btnRefresh"></button>
@@ -448,6 +458,17 @@ tr: {
 }
 };
 
+var STRONG_I18N = {
+  id:{strongTitle:"Cek Strong",strongNote:"Kesiapan lokal untuk vonis resmi. Tekan tombol di bawah untuk cek BASIC / DEVICE / STRONG resmi di aplikasi Play Integrity API Checker, dan sertifikasi Play Protect di Play Store.",btnStrong:"Cek Strong Sekarang",btnPlayStore:"Buka Play Store (Sertifikasi)",strongReady:"Siap",strongNotReady:"Belum siap",logNoChecker:"Aplikasi Play Integrity API Checker tidak ditemukan. Pasang dulu dari Play Store.",logOpenChecker:"Membuka Play Integrity API Checker...",logOpenStore:"Membuka Play Store..."},
+  en:{strongTitle:"Strong Check",strongNote:"Local readiness for the official verdict. Tap below to check official BASIC / DEVICE / STRONG in the Play Integrity API Checker app, and Play Protect certification in Play Store.",btnStrong:"Check Strong Now",btnPlayStore:"Open Play Store (Certification)",strongReady:"Ready",strongNotReady:"Not ready",logNoChecker:"Play Integrity API Checker app not found. Install it from Play Store first.",logOpenChecker:"Opening Play Integrity API Checker...",logOpenStore:"Opening Play Store..."},
+  ar:{strongTitle:"فحص Strong",strongNote:"الجاهزية المحلية للحكم الرسمي. اضغط أدناه لفحص BASIC / DEVICE / STRONG رسميا في تطبيق Play Integrity API Checker وشهادة Play Protect في Play Store.",btnStrong:"افحص Strong الآن",btnPlayStore:"افتح Play Store (الشهادة)",strongReady:"جاهز",strongNotReady:"غير جاهز",logNoChecker:"تطبيق Play Integrity API Checker غير موجود. ثبته من Play Store أولا.",logOpenChecker:"جار فتح Play Integrity API Checker...",logOpenStore:"جار فتح Play Store..."},
+  pl:{strongTitle:"Sprawdz Strong",strongNote:"Lokalna gotowosc do oficjalnego werdyktu. Dotknij ponizej, aby sprawdzic oficjalne BASIC / DEVICE / STRONG w aplikacji Play Integrity API Checker i certyfikacje Play Protect w Play Store.",btnStrong:"Sprawdz Strong teraz",btnPlayStore:"Otworz Play Store (Certyfikacja)",strongReady:"Gotowe",strongNotReady:"Nie gotowe",logNoChecker:"Nie znaleziono aplikacji Play Integrity API Checker. Zainstaluj ja najpierw z Play Store.",logOpenChecker:"Otwieranie Play Integrity API Checker...",logOpenStore:"Otwieranie Play Store..."},
+  tr:{strongTitle:"Strong Kontrolu",strongNote:"Resmi karar icin yerel hazirlik. Resmi BASIC / DEVICE / STRONG kontrolu icin Play Integrity API Checker uygulamasini, Play Protect sertifikasyonu icin Play Store u acin.",btnStrong:"Simdi Strong Kontrol Et",btnPlayStore:"Play Store u Ac (Sertifikasyon)",strongReady:"Hazir",strongNotReady:"Hazir degil",logNoChecker:"Play Integrity API Checker uygulamasi bulunamadi. Once Play Store dan kurun.",logOpenChecker:"Play Integrity API Checker aciliyor...",logOpenStore:"Play Store aciliyor..."},
+  "zh-CN":{strongTitle:"Strong 检查",strongNote:"官方判定的本地就绪状态。点击下方在 Play Integrity API Checker 应用中检查官方 BASIC / DEVICE / STRONG，并在 Play Store 查看 Play Protect 认证。",btnStrong:"立即检查 Strong",btnPlayStore:"打开 Play Store（认证）",strongReady:"就绪",strongNotReady:"未就绪",logNoChecker:"未找到 Play Integrity API Checker 应用。请先从 Play Store 安装。",logOpenChecker:"正在打开 Play Integrity API Checker...",logOpenStore:"正在打开 Play Store..."},
+  "zh-TW":{strongTitle:"Strong 檢查",strongNote:"官方判定的本地就緒狀態。點擊下方在 Play Integrity API Checker 應用中檢查官方 BASIC / DEVICE / STRONG，並在 Play Store 查看 Play Protect 認證。",btnStrong:"立即檢查 Strong",btnPlayStore:"開啟 Play Store（認證）",strongReady:"就緒",strongNotReady:"未就緒",logNoChecker:"未找到 Play Integrity API Checker 應用。請先從 Play Store 安裝。",logOpenChecker:"正在開啟 Play Integrity API Checker...",logOpenStore:"正在開啟 Play Store..."}
+};
+for (var lk in STRONG_I18N) { if (!I18N[lk]) I18N[lk] = {}; for (var kk in STRONG_I18N[lk]) I18N[lk][kk] = STRONG_I18N[lk][kk]; }
+
 var lang = "id";
 try { lang = localStorage.getItem("arkael_pif_lang") || "id"; } catch (e) {}
 if (!I18N[lang]) lang = "id";
@@ -567,6 +588,12 @@ function renderStatus(s) {
   var lockOn = s.LOCK === "1";
   setRow("dot-lock", "st-lock", lockOn ? t("lockOn") : t("lockOff"), lockOn);
   $("lockBadge").textContent = lockOn ? "(" + t("lockOn") + ")" : "(" + t("lockOff") + ")";
+  var basicOk = pifOk && !!s.MODEL;
+  var deviceOk = basicOk && !!s.PATCH && s.VB === "green";
+  var strongOk = deviceOk && kbBytes > 0 && targetOk && lockOn;
+  setRow("dot-basic", "st-basic", basicOk ? t("strongReady") : t("strongNotReady"), basicOk);
+  setRow("dot-device", "st-device", deviceOk ? t("strongReady") : t("strongNotReady"), deviceOk);
+  setRow("dot-strong", "st-strong", strongOk ? t("strongReady") : t("strongNotReady"), strongOk);
   var allOk = pifOk && kbBytes > 0 && targetOk && s.VB === "green" && !!s.MODEL && !!s.PATCH && lockOn;
   $("badge-dot").className = "dot " + (allOk ? "ok" : "bad");
   $("badge-text").textContent = allOk ? t("badgeOk") : t("badgeWarn");
@@ -585,15 +612,32 @@ async function refresh() {
 }
 
 $("btn-check").addEventListener("click", function () { busy(this, refresh); });
+$("btn-strong").addEventListener("click", function () {
+  busy(this, async function () {
+    var pkgs = ["gr.nikolasspyr.integritycheck","com.henrikherzig.playintegritychecker","io.github.vvb2060.keyattestation"];
+    var cmd = "for p in " + pkgs.join(" ") + "; do if pm path $p >/dev/null 2>&1; then echo $p; break; fi; done";
+    var r = await exec(cmd);
+    var pkg = (r.stdout || "").trim();
+    if (!pkg) { log(t("logNoChecker")); return; }
+    log(t("logOpenChecker"));
+    await exec("monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p " + pkg + " >/dev/null 2>&1; echo OK");
+  });
+});
+$("btn-playstore").addEventListener("click", function () {
+  busy(this, async function () {
+    log(t("logOpenStore"));
+    await exec("am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.android.vending >/dev/null 2>&1; echo OK");
+  });
+});
 $("btn-refresh").addEventListener("click", function () { busy(this, refresh); });
 
 $("btn-install").addEventListener("click", function () {
   busy(this, async function () {
     var cmd =
       "mkdir -p " + TS + " " + DATA + " && " +
-      "if [ -f " + KB + " ] && ! cmp -s " + KB + " " + MODDIR + "/keybox_default.xml; then cp -af " + KB + " " + KB + ".bak; fi && " +
-      "cp -af " + MODDIR + "/keybox_default.xml " + KB + " && chmod 600 " + KB + " && " +
-      "[ -f " + MASTER + " ] || cp -af " + MODDIR + "/pif_default.prop " + MASTER + "; " +
+      "if [ -f " + KB + " ] && ! cmp -s " + KB + " " + MODDIR + "/keybox.xml; then cp -af " + KB + " " + KB + ".bak; fi && " +
+      "cp -af " + MODDIR + "/keybox.xml " + KB + " && chmod 600 " + KB + " && " +
+      "[ -f " + MASTER + " ] || cp -af " + MODDIR + "/pif.prop " + MASTER + "; " +
       "chmod 644 " + MASTER + " && touch " + LOCK + " && " + APPLY + " && echo OK";
     var r = await exec(cmd);
     log(r.stdout.indexOf("OK") >= 0 ? t("logInstallOk") : t("logInstallFail") + (r.stderr || r.stdout));
@@ -661,7 +705,7 @@ $("pifSave").addEventListener("click", function () {
 $("pifDefault").addEventListener("click", function () {
   busy(this, async function () {
     var cmd =
-      "mkdir -p " + DATA + " && cp -af " + MODDIR + "/pif_default.prop " + MASTER +
+      "mkdir -p " + DATA + " && cp -af " + MODDIR + "/pif.prop " + MASTER +
       " && chmod 644 " + MASTER + " && touch " + LOCK + " && " + APPLY + " && cat " + MASTER;
     var r = await exec(cmd);
     if (r.stdout) $("pifText").value = r.stdout;
