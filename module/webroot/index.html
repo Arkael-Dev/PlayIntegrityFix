@@ -156,4 +156,6 @@ $("import").onclick=function(){
   reader.readAsText(inp.files[0]);
 };
 refresh();
+document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
+setInterval(refresh,5000);
 </script></body></html>
