@@ -1,6 +1,17 @@
 # Changelog
 
-Play Integrity Fix [INJECT] - fork by KOWX712
+Arkael Integrity Fix - fork by Arkael, based on Play Integrity Fix [INJECT] by chiteroman, KOWX712
+
+## v1.0
+
+- Fork resmi dari KOWX712/PlayIntegrityFix (inject_s), nama modul Arkael Integrity Fix, author chiteroman, KOWX712, Arkael.
+- WebUI Arkael multi bahasa: Indonesia, English, العربية, Polski, Türkçe, 中文简体, 中文繁體.
+- Menu Cek Integrity dan Cek Strong (BASIC / DEVICE / STRONG), tombol buka Play Integrity API Checker dan Play Store.
+- Keybox dan pif.prop Pixel 11 Pro permanen di dalam modul, otomatis terpasang ke TrickyStore dan /data/adb/pif.prop terkunci.
+- Satu tombol Unduh Keybox manual dari Keybox Hub.
+- Installer dua bahasa Indonesia / Inggris.
+- Terverifikasi MEETS_BASIC, MEETS_DEVICE, MEETS_STRONG dan Play Protect disertifikasi.
+
 
 ## v4.9
 
