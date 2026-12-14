@@ -49,10 +49,10 @@ if [ ! -f /data/adb/tricky_store/keybox.xml ] && [ -f "$ARKAEL_MODDIR/keybox.xml
     cp -af "$ARKAEL_MODDIR/keybox.xml" /data/adb/tricky_store/keybox.xml
     chmod 600 /data/adb/tricky_store/keybox.xml
 fi
-while true; do
+( while true; do
     sleep 60
     [ -f /data/adb/arkael_pif/lock ] && ! cmp -s /data/adb/arkael_pif/pif.prop /data/adb/pif.prop && sh "$ARKAEL_MODDIR/apply_pif.sh"
-done
+done ) &
 
 # --- Arkael: fingerprint Pixel otomatis, perbarui seminggu sekali ---
 (

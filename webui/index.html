@@ -687,7 +687,10 @@ function downloadKeybox(profile) {
       "cp -af " + tmp + " " + KB + " && chmod 600 " + KB + " && rm -f " + tmp + " && echo OK";
     var r = await exec(cmd);
     log(r.stdout.indexOf("OK") >= 0 ? t("logKbDlOk") : t("logKbDlFail") + (r.stderr || r.stdout || ""));
-    await 
+    await refresh();
+  };
+}
+$("kbDlRkp").addEventListener("click", function () { busy(this, downloadKeybox("rkp")); });
 async function askAI(question) {
   var st = lastStatus ? JSON.stringify(lastStatus) : "status belum dibaca";
   var sys = "Kamu Arkael AI di modul Arkael Integrity Fix. Jawab singkat bahasa Indonesia. Bantu soal Play Integrity BASIC DEVICE STRONG, sertifikat Play Protect Google, fingerprint Pixel, keybox TrickyStore. Status lokal modul: " + st + ". Jangan mengklaim vonis resmi Google dari status lokal; vonis resmi hanya dari Play Store atau aplikasi checker.";
@@ -714,10 +717,6 @@ $("aiStrong").addEventListener("click", function () {
   });
 });
 
-refresh();
-  };
-}
-$("kbDlRkp").addEventListener("click", function () { busy(this, downloadKeybox("rkp")); });
 $("btn-check").addEventListener("click", function () { busy(this, refresh); });
 $("btn-strong").addEventListener("click", function () {
   busy(this, async function () {
@@ -885,7 +884,7 @@ $("kbRestore").addEventListener("click", function () {
   });
 });
 
-var TAB_ORDER = ["home", "actions", "pif", "keybox"];
+var TAB_ORDER = ["home", "actions", "pif", "keybox", "ai"];
 var currentTab = "home";
 function showTab(name) {
   currentTab = name;

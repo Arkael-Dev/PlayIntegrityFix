@@ -80,6 +80,9 @@ fi
 echo "- Selecting Pixel Canary device ..."
 if [ -z "$PRODUCT" ] || ! echo "$PRODUCT_LIST" | grep -q "$PRODUCT"; then
 	set_random_beta
+elif [ -z "$MODEL" ]; then
+	idx=$(echo "$PRODUCT_LIST" | grep -n "^$PRODUCT$" | cut -d: -f1)
+	MODEL=$(echo "$MODEL_LIST" | sed -n "${idx}p")
 fi
 echo "$MODEL ($PRODUCT)"
 
@@ -134,7 +137,7 @@ pifProp="$MODDIR/pif.prop"
 [ -f "/data/adb/pif.prop" ] && pifProp="/data/adb/pif.prop"
 spoofConfig="spoofBuild spoofProps spoofProvider spoofSignature spoofVendingBuild spoofVendingSdk DEBUG"
 for config in $spoofConfig; do
-	if grep -q "$config=true" "$pifProp"; then
+	if grep -qE "$config=(true|1)" "$pifProp"; then
 		eval "$config=true"
 	else
 		eval "$config=false"
