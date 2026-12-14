@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: './',
   build: {
-    outDir: '../module/webroot',
+    outDir: '../webui-dist-disabled', // WebUI dimatikan: hasil build tidak masuk modul
     chunkSizeWarningLimit: 1000,
   },
   plugins: [

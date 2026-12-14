@@ -1,20 +1,9 @@
 #!/bin/sh
-# usage: apply_pif.sh          -> apply master pif.prop if lock is on
-#        apply_pif.sh unlock   -> release lock (back to auto)
-DATA="/data/adb"
-LOCK="$DATA/.arkael_pif_lock"
-MASTER="$DATA/pif.prop"
-PIF="/data/adb/pif.prop"
-
-unlock_file() { chattr -i "$PIF" 2>/dev/null || busybox chattr -i "$PIF" 2>/dev/null; }
-lock_file()   { chattr +i "$PIF" 2>/dev/null || busybox chattr +i "$PIF" 2>/dev/null; }
-
-if [ "$1" = "unlock" ]; then
-    un    rm -f "$LOCK" "$PIF"
-    exit 0
-fi
-
-[ -f "$LOCK" ] && [ -f "$MASTER" ] || exit 0
-unif [ "$MASTER" != "$PIF" ]; then cp -f "$MASTER" "$PIF"; fi
-chmod 644 "$PIF"
+# Pasang pif.prop tertanam persis apa adanya. Tanpa chattr, tanpa lock, tanpa ubah patch.
+MODDIR="${0%/*}"
+[ -f "$MODDIR/pif.prop" ] || exit 0
+mkdir -p /data/adb
+cp -af "$MODDIR/pif.prop" /data/adb/pif.prop
+chmod 644 /data/adb/pif.prop
+rm -f /data/adb/.arkael_pif_lock
 exit 0
