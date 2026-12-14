@@ -90,7 +90,7 @@
   .bottomnav {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px;
     width: min(560px, calc(100% - 24px)); z-index: 50;
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
     background: #1c1c22;
     border: none; border-radius: 24px; padding: 8px;
     
@@ -189,21 +189,12 @@
     <p class="note" data-i18n="kbDlNote"></p>
   </section>
 
-  <section class="card tabpane" data-pane="ai">
-    <h2>Arkael AI</h2>
-    <p class="note">Tanya soal Strong, sertifikat Google, fingerprint, keybox, dan status modulmu. AI membaca status lokal modul sebelum menjawab.</p>
-    <div id="aiLog" style="white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.6;min-height:80px"></div>
-    <textarea id="aiText" placeholder="Contoh: kenapa Strong saya merah?" style="height:80px"></textarea>
-    <button class="btn" id="aiSend" type="button">Tanya Arkael AI</button>
-    <button class="btn outline" id="aiStrong" type="button">Cek Strong dan Sertifikat Google</button>
-  </section>
 
   <nav class="bottomnav" id="bottomnav">
     <button type="button" data-tab="home" class="active" data-i18n="tabHome"></button>
     <button type="button" data-tab="actions" data-i18n="tabActions"></button>
     <button type="button" data-tab="pif" data-i18n="tabPif"></button>
     <button type="button" data-tab="keybox" data-i18n="tabKeybox"></button>
-    <button type="button" data-tab="ai">Arkael AI</button>
   </nav>
 
   <footer>
@@ -887,7 +878,7 @@ $("kbRestore").addEventListener("click", function () {
   });
 });
 
-var TAB_ORDER = ["home", "actions", "pif", "keybox", "ai"];
+var TAB_ORDER = ["home", "actions", "pif", "keybox"];
 var currentTab = "home";
 function showTab(name) {
   currentTab = name;
