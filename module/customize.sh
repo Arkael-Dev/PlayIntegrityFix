@@ -78,8 +78,6 @@ for pkg in com.google.android.gms com.android.vending; do
     done
 done
 
-# WebUI dimatikan (sumber tetap di repo, tidak dihapus): jangan pasang webroot
-rm -rf "$MODPATH/webroot"
 
 # --- Arkael Play Integrity Fix: keybox + pif.prop otomatis ---
 ui_print " "
@@ -105,4 +103,4 @@ fi
 chmod 755 "$MODPATH/apply_pif.sh"
 sh "$MODPATH/apply_pif.sh"
 ui_print "- Fingerprint tertanam terpasang / embedded fingerprint installed: /data/adb/pif.prop"
-ui_print "- Reboot untuk menerapkan / Reboot to apply."
+ui_print "- Tidak usah reboot, langsung jalan / No reboot needed."

@@ -1,0 +1,131 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arkael Integrity Fix</title>
+<style>
+body{margin:0;background:#0b0614;color:#f3efff;font-family:system-ui,sans-serif}
+.wrap{max-width:520px;margin:auto;padding:22px 16px 40px}
+h1{font-size:25px;margin:0 0 4px}.accent{color:#c084fc}.sub{color:#a99fc4;font-size:13px;margin-bottom:20px}
+.card{background:#17102a;border:1px solid #2e2150;border-radius:14px;padding:16px;margin-bottom:14px}
+.big{font-size:21px;font-weight:700}.ok{color:#4ade80}.warn{color:#facc15}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #241a42;font-size:14px}
+.row:last-child{border-bottom:0}.row b{color:#a99fc4;font-weight:500}
+button{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:10px;background:linear-gradient(90deg,#a855f7,#d946ef);color:#fff;font-size:15px;font-weight:600}
+button.alt{background:#241a42}
+input[type=file]{width:100%;margin-top:10px;color:#f3efff}
+pre{background:#000;border:1px solid #2e2150;border-radius:12px;padding:13px;white-space:pre-wrap;word-break:break-word;min-height:52px;font-size:13px}
+</style></head><body><div class="wrap">
+<h1>Arkael <span class="accent">Integrity Fix</span></h1>
+<div class="sub">Dev asli: chiteroman, KOWX712</div>
+
+<div class="card">
+<div class="big" id="strong">Memeriksa status...</div>
+<div class="row"><b>Model</b><span id="model">-</span></div>
+<div class="row"><b>Build</b><span id="build">-</span></div>
+<div class="row"><b>Security patch</b><span id="patch">-</span></div>
+<div class="row"><b>Keybox</b><span id="keybox">-</span></div>
+<button class="alt" id="check">Cek Strong di Aplikasi Checker</button>
+</div>
+
+<div class="card">
+<div class="big">Import PIF</div>
+<div class="sub" style="margin:6px 0 0">Bisa file pif.prop atau pif.json. Langsung dipasang, tidak usah reboot.</div>
+<input type="file" id="file" accept=".prop,.json,text/plain,application/json">
+<button id="import">Import dan Pasang</button>
+</div>
+
+<pre id="out">Siap.</pre>
+</div>
+<script>
+var seq=0, MOD="/data/adb/modules/playintegrityfix";
+var PROVEN={"kodiak|DP11.261109.008.A1":1,"cubs|DP11.261109.008.A1":1,"grizzly|DP11.261109.008.A1":1};
+function exec(cmd){return new Promise(function(res){
+  if(!window.ksu||!ksu.exec){res({errno:-1,stdout:"",stderr:"Buka WebUI ini dari KernelSU / APatch"});return}
+  var cb="cb"+(++seq)+"_"+Date.now();
+  window[cb]=function(e,o,er){delete window[cb];res({errno:e,stdout:o||"",stderr:er||""})};
+  ksu.exec(cmd,"{}",cb)})}
+function log(t){document.getElementById("out").textContent=t}
+function parseProp(t){var f={};t.split(/\n/).forEach(function(l){
+  l=l.trim();if(!l||l[0]==="#")return;var i=l.indexOf("=");
+  if(i>0)f[l.slice(0,i).trim()]=l.slice(i+1).trim()});return f}
+function fromFingerprint(f){
+  var m=(f.FINGERPRINT||"").match(/^([^/]+)\/([^/]+)\/([^:]+):([^/]+)\/([^/]+)\/([^:]+):([^/]+)\/(.+)$/);
+  if(!m)throw new Error("FINGERPRINT tidak valid");
+  f.BRAND=f.BRAND||m[1];f.PRODUCT=f.PRODUCT||m[2];f.DEVICE=f.DEVICE||m[3];
+  f.RELEASE=f.RELEASE||m[4];f.ID=f.ID||m[5];f.INCREMENTAL=f.INCREMENTAL||m[6];
+  f.TYPE=f.TYPE||m[7];f.TAGS=f.TAGS||m[8];return f}
+function bool01(v,d){if(v===undefined||v===null||v==="")return d;
+  if(v===true||v==="true"||v==="1"||v===1)return "1";
+  if(v===false||v==="false"||v==="0"||v===0)return "0";return String(v)}
+function normalize(raw){
+  var f={},t=raw.trim();
+  if(t[0]==="{"){var j=JSON.parse(t);
+    Object.keys(j).forEach(function(k){f[k.toUpperCase()]=j[k]});
+    if(j.FINGERPRINT)f.FINGERPRINT=j.FINGERPRINT;
+    f.SECURITY_PATCH=f.SECURITY_PATCH||j.SECURITY_PATCH||j["ro.build.version.security_patch"];
+  }else{f=parseProp(t)}
+  if(!f.FINGERPRINT)throw new Error("FINGERPRINT tidak ditemukan di file");
+  fromFingerprint(f);
+  f.MANUFACTURER=f.MANUFACTURER||"Google";
+  f.MODEL=f.MODEL||f.DEVICE;
+  f.SECURITY_PATCH=f.SECURITY_PATCH||"2026-11-05";
+  f.DEVICE_INITIAL_SDK_INT=f.DEVICE_INITIAL_SDK_INT||"37";
+  return f}
+function buildProp(f){
+  return "# Build Fields\n"+
+  "MANUFACTURER="+f.MANUFACTURER+"\nMODEL="+f.MODEL+"\nFINGERPRINT="+f.FINGERPRINT+
+  "\nBRAND="+f.BRAND+"\nPRODUCT="+f.PRODUCT+"\nDEVICE="+f.DEVICE+
+  "\nRELEASE="+f.RELEASE+"\nID="+f.ID+"\nINCREMENTAL="+f.INCREMENTAL+
+  "\nTYPE="+f.TYPE+"\nTAGS="+f.TAGS+"\nSECURITY_PATCH="+f.SECURITY_PATCH+
+  "\nDEVICE_INITIAL_SDK_INT="+f.DEVICE_INITIAL_SDK_INT+
+  "\n\n# System Properties\nro.build.fingerprint="+f.FINGERPRINT+
+  "\nro.build.id="+f.ID+"\nro.product.device="+f.DEVICE+
+  "\nro.product.name="+f.PRODUCT+
+  "\nro.build.version.security_patch="+f.SECURITY_PATCH+
+  "\nro.board.first_api_level=32\nro.product.first_api_level="+f.DEVICE_INITIAL_SDK_INT+
+  "\n\n# Advanced Settings\nspoofSignature="+bool01(f.SPOOFSIGNATURE,"0")+
+  "\nspoofBuild="+bool01(f.SPOOFBUILD,"1")+
+  "\nspoofProps="+bool01(f.SPOOFPROPS,"1")+
+  "\nspoofProvider="+bool01(f.SPOOFPROVIDER,"0")+
+  "\nspoofVendingSdk="+bool01(f.SPOOFVENDINGSDK,"0")+
+  "\nspoofVendingFinger="+bool01(f.SPOOFVENDINGFINGER,"0")+
+  "\nverboseLogs="+(f.VERBOSELOGS||"3")+"\n"}
+async function refresh(){
+  var r=await exec("cat "+MOD+"/pif.prop 2>/dev/null || cat /data/adb/pif.prop 2>/dev/null; echo __KB__=$([ -f /data/adb/tricky_store/keybox.xml ] && echo ada || echo tidak)");
+  var f=parseProp(r.stdout||"");
+  var kb=(r.stdout||"").indexOf("__KB__=ada")>=0;
+  document.getElementById("model").textContent=f.MODEL||"-";
+  document.getElementById("build").textContent=f.ID||"-";
+  document.getElementById("patch").textContent=f.SECURITY_PATCH||"-";
+  document.getElementById("keybox").textContent=kb?"Ada":"Tidak ada";
+  var el=document.getElementById("strong");
+  if(PROVEN[(f.DEVICE||"")+"|"+(f.ID||"")]&&kb){
+    el.textContent="Terbukti Strong";el.className="big ok";
+  }else{
+    el.textContent="Strong belum terbukti";el.className="big warn";
+  }
+  if(r.stderr)log(r.stderr);
+}
+document.getElementById("check").onclick=async function(){
+  var r=await exec("for p in gr.nikolasspyr.integritycheck com.henrikherzig.playintegritychecker;do pm path $p >/dev/null 2>&1 && am start -n $p/.MainActivity >/dev/null 2>&1 && echo Dibuka $p && exit 0;done;echo Aplikasi checker tidak ditemukan");
+  log(((r.stdout||"")+(r.stderr||"")).trim()||"Selesai")};
+document.getElementById("import").onclick=function(){
+  var inp=document.getElementById("file");
+  if(!inp.files||!inp.files[0]){log("Pilih file pif.prop atau pif.json dulu.");return}
+  var reader=new FileReader();
+  reader.onload=async function(){
+    try{
+      var f=normalize(String(reader.result));
+      var prop=buildProp(f);
+      var b64=btoa(unescape(encodeURIComponent(prop)));
+      var cmd="echo '"+b64+"' | base64 -d > "+MOD+"/pif.prop && cp -af "+MOD+"/pif.prop /data/adb/pif.prop && chmod 644 "+MOD+"/pif.prop /data/adb/pif.prop && echo OK";
+      var r=await exec(cmd);
+      if((r.stdout||"").indexOf("OK")>=0){
+        log("Terpasang: "+f.MODEL+" ("+f.DEVICE+") build "+f.ID+"\nTidak usah reboot, langsung jalan.");
+      }else{log("Gagal pasang.\n"+(r.stdout||"")+(r.stderr||""))}
+      await refresh();
+    }catch(e){log("Import gagal: "+e.message)}
+  };
+  reader.readAsText(inp.files[0]);
+};
+refresh();
+</script></body></html>
