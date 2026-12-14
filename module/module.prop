@@ -1,6 +1,6 @@
 id=playintegrityfix
-name=Arkael Play Integrity Fix
-version=v4.9-inject-s
-versionCode=490
+name=Arkael Integrity Fix
+version=v1.0
+versionCode=1000
 author=chiteroman, KOWX712, Arkael
 description=Universal modular fix for Play Integrity on devices running Android 8-17
