@@ -26,7 +26,7 @@ install.onclick=function(){run("chattr -i /data/adb/pif.prop 2>/dev/null;mkdir -
 fetch.onclick=function(){run("chattr -i /data/adb/pif.prop 2>/dev/null;sh "+MOD+"/autopif.sh&&touch /data/adb/.arkael_pif_lock&&sh "+MOD+"/apply_pif.sh&&cat /data/adb/pif.prop")};
 kb.onclick=function(){run("mkdir -p /data/adb/tricky_store&&curl -sSL -o /data/adb/tricky_store/keybox.xml 'https://keybox.hzzmonet.io.vn/api/download?profile=rkp'&&chmod 600 /data/adb/tricky_store/keybox.xml&&ls -l /data/adb/tricky_store/keybox.xml")};
 strong.onclick=function(){run("for p in gr.nikolasspyr.integritycheck com.henrikherzig.playintegritychecker;do pm path $p>/dev/null 2>&1&&am start -n $p/.MainActivity&&echo Dibuka $p&&exit 0;done;echo Aplikasi checker tidak ditemukan")};
-clearps.onclick=function(){run("pm clear com.android.vending;pm clear com.google.android.gms;echo Data Play Store dan GMS dihapus")};
+clearps.onclick=function(){run("pm clear com.android.vending;echo Data Play Store dihapus")};
 reboot.onclick=function(){run("reboot")};
 refresh();
 </script></body></html>
