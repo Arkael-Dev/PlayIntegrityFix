@@ -167,13 +167,13 @@ ro.board.first_api_level=32
 ro.product.first_api_level=$DEVICE_INITIAL_SDK_INT
 
 # Advanced Settings
+spoofSignature=0
 spoofBuild=1
 spoofProps=1
 spoofProvider=0
-spoofSignature=0
-spoofVendingFinger=1
 spoofVendingSdk=0
-verboseLogs=0
+spoofVendingFinger=0
+verboseLogs=3
 EOF
 
 cat "$TEMPDIR/pif.prop" > /data/adb/pif.prop
