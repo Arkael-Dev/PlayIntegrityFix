@@ -26,12 +26,6 @@ pre{background:#000;border:1px solid #2e2150;border-radius:12px;padding:13px;whi
 <div class="row"><b id="lpatch"></b><span id="patch">-</span></div>
 <div class="row"><b id="lkeybox"></b><span id="keybox">-</span></div>
 <button class="alt" id="check"></button>
-<div id="resultbox" class="hidden">
-<div class="sub" id="resultq" style="margin:12px 0 0"></div>
-<div class="two">
-<button id="resstrong"></button>
-<button class="alt" id="resnot"></button>
-</div></div>
 <button class="alt" id="clearps"></button>
 </div>
 
@@ -48,31 +42,28 @@ pre{background:#000;border:1px solid #2e2150;border-radius:12px;padding:13px;whi
 var seq=0, MOD="/data/adb/modules/playintegrityfix";
 var LANG=((navigator.language||"en").toLowerCase().indexOf("id")===0)?"id":"en";
 var T={
- id:{dev:"Dev asli: chiteroman, KOWX712",unchecked:"Belum dicek",strong:"STRONG",notstrong:"TIDAK STRONG",
+ id:{dev:"Dev asli: chiteroman, KOWX712",unchecked:"Status sertifikasi belum terbaca",strong:"Perangkat disertifikasi",notstrong:"Perangkat tidak disertifikasi",
  model:"Model",build:"Build",patch:"Security patch",keybox:"Keybox",yes:"Ada",no:"Tidak ada",
- check:"Cek Strong",resultq:"Hasil cek di aplikasi checker tadi bagaimana?",
- resstrong:"Hasilnya Strong",resnot:"Hasilnya tidak Strong",
+ check:"Cek di Play Store",
  clearps:"Hapus Data Play Store",cleared:"Data Play Store dihapus.",
  importtitle:"Import PIF",importsub:"Bisa file pif.prop atau pif.json. Langsung dipasang, tidak usah reboot.",
  importbtn:"Import dan Pasang",ready:"Siap.",pickfirst:"Pilih file pif.prop atau pif.json dulu.",
- installed:"Terpasang: ",noreboot:"\nTidak usah reboot. Status direset, cek Strong lagi.",
- fail:"Gagal pasang.\n",importfail:"Import gagal: ",nochecker:"Aplikasi checker tidak ditemukan",
- opened:"Dibuka ",openksu:"Buka WebUI ini dari KernelSU / APatch"},
- en:{dev:"Original devs: chiteroman, KOWX712",unchecked:"Not checked yet",strong:"STRONG",notstrong:"NOT STRONG",
+ installed:"Terpasang: ",noreboot:"\nTidak usah reboot. Cek sertifikasi di Play Store.",
+ fail:"Gagal pasang.\n",importfail:"Import gagal: ",nochecker:"Play Store tidak ditemukan",
+ opened:"Play Store dibuka. Buka Setelan > Tentang > Sertifikasi Play Protect.",openksu:"Buka WebUI ini dari KernelSU / APatch"},
+ en:{dev:"Original devs: chiteroman, KOWX712",unchecked:"Certification status not read yet",strong:"Device is certified",notstrong:"Device is not certified",
  model:"Model",build:"Build",patch:"Security patch",keybox:"Keybox",yes:"Present",no:"Missing",
- check:"Check Strong",resultq:"What did the checker app show?",
- resstrong:"It is Strong",resnot:"It is not Strong",
+ check:"Check in Play Store",
  clearps:"Clear Play Store Data",cleared:"Play Store data cleared.",
  importtitle:"Import PIF",importsub:"pif.prop or pif.json file. Installed right away, no reboot needed.",
  importbtn:"Import and Install",ready:"Ready.",pickfirst:"Pick a pif.prop or pif.json file first.",
- installed:"Installed: ",noreboot:"\nNo reboot needed. Status reset, check Strong again.",
- fail:"Install failed.\n",importfail:"Import failed: ",nochecker:"Checker app not found",
- opened:"Opened ",openksu:"Open this WebUI from KernelSU / APatch"}
+ installed:"Installed: ",noreboot:"\nNo reboot needed. Check certification in Play Store.",
+ fail:"Install failed.\n",importfail:"Import failed: ",nochecker:"Play Store not found",
+ opened:"Play Store opened. Go to Settings > About > Play Protect certification.",openksu:"Open this WebUI from KernelSU / APatch"}
 }[LANG];
 function $(id){return document.getElementById(id)}
 $("devline").textContent=T.dev;$("lmodel").textContent=T.model;$("lbuild").textContent=T.build;
 $("lpatch").textContent=T.patch;$("lkeybox").textContent=T.keybox;$("check").textContent=T.check;
-$("resultq").textContent=T.resultq;$("resstrong").textContent=T.resstrong;$("resnot").textContent=T.resnot;
 $("clearps").textContent=T.clearps;$("importtitle").textContent=T.importtitle;
 $("importsub").textContent=T.importsub;$("import").textContent=T.importbtn;$("out").textContent=T.ready;
 function exec(cmd){return new Promise(function(res){
@@ -129,31 +120,21 @@ function setStatus(state){
   else{el.textContent=T.unchecked;el.className="big warn"}
 }
 async function refresh(){
-  var r=await exec("cat "+MOD+"/pif.prop 2>/dev/null || cat /data/adb/pif.prop 2>/dev/null; echo __KB__=$([ -f /data/adb/tricky_store/keybox.xml ] && echo ada || echo tidak); echo __ST__=$(cat "+MOD+"/.strong_status 2>/dev/null)");
+  var r=await exec("cat "+MOD+"/pif.prop 2>/dev/null || cat /data/adb/pif.prop 2>/dev/null; echo __KB__=$([ -f /data/adb/tricky_store/keybox.xml ] && echo ada || echo tidak); echo __CERT__=$(od -An -tu1 -N2 /data/data/com.android.vending/files/finsky/shared/device_verification_valuestore.pb 2>/dev/null)");
   var f=parseProp(r.stdout||"");cur=f;
   $("model").textContent=f.MODEL||"-";$("build").textContent=f.ID||"-";
   $("patch").textContent=f.SECURITY_PATCH||"-";
   $("keybox").textContent=((r.stdout||"").indexOf("__KB__=ada")>=0)?T.yes:T.no;
-  var m=(r.stdout||"").match(/__ST__=(\S+)/);
-  var saved=m?m[1]:"";
-  var expect=(f.DEVICE||"")+"|"+(f.ID||"");
-  if(saved===expect+"|strong")setStatus("strong");
-  else if(saved===expect+"|not")setStatus("not");
+  var m=(r.stdout||"").match(/__CERT__=\s*(\d+)\s+(\d+)/);
+  if(m&&m[1]==="8"&&m[2]==="1")setStatus("strong");
+  else if(m&&m[1]==="8")setStatus("not");
   else setStatus("");
   if(r.stderr)log(r.stderr);
 }
-async function saveResult(state){
-  var val=(cur.DEVICE||"")+"|"+(cur.ID||"")+"|"+state;
-  await exec("echo '"+val+"' > "+MOD+"/.strong_status");
-  $("resultbox").className="hidden";setStatus(state);
-}
 $("check").onclick=async function(){
-  var r=await exec("for p in gr.nikolasspyr.integritycheck com.henrikherzig.playintegritychecker;do pm path $p >/dev/null 2>&1 && am start -n $p/.MainActivity >/dev/null 2>&1 && echo "+T.opened+"$p && exit 0;done;echo "+T.nochecker);
-  log(((r.stdout||"")+(r.stderr||"")).trim());
-  if((r.stdout||"").indexOf(T.opened)===0)$("resultbox").className="";
+  var r=await exec("pm path com.android.vending >/dev/null 2>&1 && monkey -p com.android.vending -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 && echo OK || echo NO");
+  log(((r.stdout||"").indexOf("OK")>=0)?T.opened:T.nochecker);
 };
-$("resstrong").onclick=function(){saveResult("strong")};
-$("resnot").onclick=function(){saveResult("not")};
 $("clearps").onclick=async function(){
   await exec("pm clear com.android.vending");log(T.cleared);await refresh()};
 $("import").onclick=function(){
@@ -164,11 +145,10 @@ $("import").onclick=function(){
     try{
       var f=normalize(String(reader.result));
       var b64=btoa(unescape(encodeURIComponent(buildProp(f))));
-      var cmd="echo '"+b64+"' | base64 -d > "+MOD+"/pif.prop && cp -af "+MOD+"/pif.prop /data/adb/pif.prop && chmod 644 "+MOD+"/pif.prop /data/adb/pif.prop && rm -f "+MOD+"/.strong_status && echo OK";
+      var cmd="echo '"+b64+"' | base64 -d > "+MOD+"/pif.prop && cp -af "+MOD+"/pif.prop /data/adb/pif.prop && chmod 644 "+MOD+"/pif.prop /data/adb/pif.prop && echo OK";
       var r=await exec(cmd);
       if((r.stdout||"").indexOf("OK")>=0){
         log(T.installed+f.MODEL+" ("+f.DEVICE+") "+f.ID+T.noreboot);
-        $("resultbox").className="hidden";
       }else{log(T.fail+(r.stdout||"")+(r.stderr||""))}
       await refresh();
     }catch(e){log(T.importfail+e.message)}
