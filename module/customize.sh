@@ -84,7 +84,7 @@ ui_print "*********************************************"
 ui_print "  Arkael Play Integrity Fix"
 ui_print "  Dev asli / Original devs: chiteroman, KOWX712"
 ui_print "*********************************************"
-DATA="/data/adb/arkael_pif"
+DATA="/data/adb"
 TS_DIR="/data/adb/tricky_store"
 mkdir -p "$DATA" "$TS_DIR"
 if [ ! -f "$DATA/pif.prop" ]; then

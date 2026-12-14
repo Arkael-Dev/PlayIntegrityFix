@@ -216,9 +216,9 @@
 "use strict";
 var MODDIR = "/data/adb/modules/playintegrityfix";
 var PIFDIR = "/data/adb/modules/playintegrityfix";
-var DATA = "/data/adb/arkael_pif";
+var DATA = "/data/adb";
 var MASTER = DATA + "/pif.prop";
-var LOCK = DATA + "/lock";
+var LOCK = DATA + "/.arkael_pif_lock";
 var PIF = "/data/adb/pif.prop";
 var TS = "/data/adb/tricky_store";
 var KB = TS + "/keybox.xml";
@@ -238,7 +238,7 @@ id: {
   btnInstall:"Pasang Ulang Keybox + Fingerprint", btnRefresh:"Periksa Ulang Status",
   btnReboot:"Reboot Sekarang", btnRebootConfirm:"Yakin reboot? Tap sekali lagi",
   pifTitle:"pif.prop custom",
-  pifNote:"Salinan master di /data/adb/arkael_pif/pif.prop diterapkan ke /data/adb/pif.prop dan dikunci (chattr +i + pemulih otomatis) agar auto tidak menimpa.",
+  pifNote:"Salinan master di /data/adb/pif.prop diterapkan ke /data/adb/pif.prop dan dikunci (chattr +i + pemulih otomatis) agar auto tidak menimpa.",
   pifPlaceholder:"Tempel isi pif.prop di sini...",
   kbTitle:"Keybox custom",
   kbNote:"Path: /data/adb/tricky_store/keybox.xml. Keybox lama otomatis di-backup ke keybox.xml.bak.",
@@ -277,7 +277,7 @@ en: {
   btnInstall:"Reinstall Keybox + Fingerprint", btnRefresh:"Recheck Status",
   btnReboot:"Reboot Now", btnRebootConfirm:"Sure? Tap again to reboot",
   pifTitle:"Custom pif.prop",
-  pifNote:"Master copy in /data/adb/arkael_pif/pif.prop is applied to /data/adb/pif.prop and locked (chattr +i + auto restore) so auto updates cannot overwrite it.",
+  pifNote:"Master copy in /data/adb/pif.prop is applied to /data/adb/pif.prop and locked (chattr +i + auto restore) so auto updates cannot overwrite it.",
   pifPlaceholder:"Paste pif.prop content here...",
   kbTitle:"Custom keybox",
   kbNote:"Path: /data/adb/tricky_store/keybox.xml. The old keybox is backed up to keybox.xml.bak automatically.",
@@ -316,7 +316,7 @@ ar: {
   btnInstall:"إعادة تثبيت Keybox + البصمة", btnRefresh:"إعادة فحص الحالة",
   btnReboot:"إعادة التشغيل الآن", btnRebootConfirm:"متأكد؟ اضغط مرة أخرى",
   pifTitle:"pif.prop مخصص",
-  pifNote:"النسخة الرئيسية في /data/adb/arkael_pif/pif.prop تُطبق على /data/adb/pif.prop وتُقفل (chattr +i + استعادة تلقائية) حتى لا تستبدلها التحديثات التلقائية.",
+  pifNote:"النسخة الرئيسية في /data/adb/pif.prop تُطبق على /data/adb/pif.prop وتُقفل (chattr +i + استعادة تلقائية) حتى لا تستبدلها التحديثات التلقائية.",
   pifPlaceholder:"الصق محتوى pif.prop هنا...",
   kbTitle:"Keybox مخصص",
   kbNote:"المسار: /data/adb/tricky_store/keybox.xml. يتم نسخ keybox القديم احتياطيًا إلى keybox.xml.bak تلقائيًا.",
@@ -355,7 +355,7 @@ pl: {
   btnInstall:"Zainstaluj ponownie Keybox + odcisk", btnRefresh:"Sprawdź stan ponownie",
   btnReboot:"Uruchom ponownie", btnRebootConfirm:"Na pewno? Dotknij jeszcze raz",
   pifTitle:"Własny pif.prop",
-  pifNote:"Kopia główna w /data/adb/arkael_pif/pif.prop jest stosowana do /data/adb/pif.prop i blokowana (chattr +i + auto przywracanie), aby auto jej nie nadpisało.",
+  pifNote:"Kopia główna w /data/adb/pif.prop jest stosowana do /data/adb/pif.prop i blokowana (chattr +i + auto przywracanie), aby auto jej nie nadpisało.",
   pifPlaceholder:"Wklej tutaj zawartość pif.prop...",
   kbTitle:"Własny keybox",
   kbNote:"Ścieżka: /data/adb/tricky_store/keybox.xml. Stary keybox jest automatycznie kopiowany do keybox.xml.bak.",
@@ -394,7 +394,7 @@ tr: {
   btnInstall:"Keybox + Parmak İzini Yeniden Kur", btnRefresh:"Durumu Yeniden Denetle",
   btnReboot:"Şimdi Yeniden Başlat", btnRebootConfirm:"Emin misin? Tekrar dokun",
   pifTitle:"Özel pif.prop",
-  pifNote:"/data/adb/arkael_pif/pif.prop içindeki ana kopya /data/adb/pif.prop dosyasına uygulanır ve kilitlenir (chattr +i + otomatik geri yükleme), böylece otomatik güncelleme üzerine yazamaz.",
+  pifNote:"/data/adb/pif.prop içindeki ana kopya /data/adb/pif.prop dosyasına uygulanır ve kilitlenir (chattr +i + otomatik geri yükleme), böylece otomatik güncelleme üzerine yazamaz.",
   pifPlaceholder:"pif.prop içeriğini buraya yapıştırın...",
   kbTitle:"Özel keybox",
   kbNote:"Yol: /data/adb/tricky_store/keybox.xml. Eski keybox otomatik olarak keybox.xml.bak dosyasına yedeklenir.",
@@ -433,7 +433,7 @@ tr: {
   btnInstall:"重新安装 Keybox + 指纹", btnRefresh:"重新检查状态",
   btnReboot:"立即重启", btnRebootConfirm:"确定重启？再点一次",
   pifTitle:"自定义 pif.prop",
-  pifNote:"/data/adb/arkael_pif/pif.prop 中的主副本会应用到 /data/adb/pif.prop 并锁定（chattr +i + 自动恢复），防止自动更新覆盖。",
+  pifNote:"/data/adb/pif.prop 中的主副本会应用到 /data/adb/pif.prop 并锁定（chattr +i + 自动恢复），防止自动更新覆盖。",
   pifPlaceholder:"在此粘贴 pif.prop 内容...",
   kbTitle:"自定义 keybox",
   kbNote:"路径：/data/adb/tricky_store/keybox.xml。旧 keybox 会自动备份到 keybox.xml.bak。",
@@ -472,7 +472,7 @@ tr: {
   btnInstall:"重新安裝 Keybox + 指紋", btnRefresh:"重新檢查狀態",
   btnReboot:"立即重新啟動", btnRebootConfirm:"確定重新啟動？再點一次",
   pifTitle:"自訂 pif.prop",
-  pifNote:"/data/adb/arkael_pif/pif.prop 中的主副本會套用到 /data/adb/pif.prop 並鎖定（chattr +i + 自動還原），防止自動更新覆寫。",
+  pifNote:"/data/adb/pif.prop 中的主副本會套用到 /data/adb/pif.prop 並鎖定（chattr +i + 自動還原），防止自動更新覆寫。",
   pifPlaceholder:"在此貼上 pif.prop 內容...",
   kbTitle:"自訂 keybox",
   kbNote:"路徑：/data/adb/tricky_store/keybox.xml。舊 keybox 會自動備份到 keybox.xml.bak。",
@@ -786,7 +786,7 @@ pickFile($("pifFile"), $("pifText"));
 $("pixelList").addEventListener("click", function () {
   busy(this, async function () {
     log("Mencari model Pixel terbaru dari Google...");
-    var r = await exec("C=/data/adb/arkael_pif/pixel_list.json; if [ -s $C ] && [ $(( $(date +%s) - $(stat -c %Y $C) )) -lt 604800 ]; then cat $C; else mkdir -p /data/adb/arkael_pif && sh " + MODDIR + "/autopif.sh --list | tee $C; fi");
+    var r = await exec("C=/data/adb/.arkael_pixel_list.json; if [ -s $C ] && [ $(( $(date +%s) - $(stat -c %Y $C) )) -lt 604800 ]; then cat $C; else sh " + MODDIR + "/autopif.sh --list | tee $C; fi");
     try {
       var d = JSON.parse((r.stdout || "").trim().split("\n").pop());
       var sel = $("pixelPick"); sel.innerHTML = "";

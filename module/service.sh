@@ -51,22 +51,21 @@ if [ ! -f /data/adb/tricky_store/keybox.xml ] && [ -f "$ARKAEL_MODDIR/keybox.xml
 fi
 ( while true; do
     sleep 60
-    [ -f /data/adb/arkael_pif/lock ] && ! cmp -s /data/adb/arkael_pif/pif.prop /data/adb/pif.prop && sh "$ARKAEL_MODDIR/apply_pif.sh"
+    [ -f /data/adb/.arkael_pif_lock ] && ! cmp -s /data/adb/pif.prop /data/adb/pif.prop && sh "$ARKAEL_MODDIR/apply_pif.sh"
 done ) &
 
 # --- Arkael: fingerprint Pixel otomatis, perbarui seminggu sekali ---
 (
-    STAMP=/data/adb/arkael_pif/last_autopif
-    mkdir -p /data/adb/arkael_pif
-    NOW=$(date +%s)
+    STAMP=/data/adb/.arkael_last_autopif
+        NOW=$(date +%s)
     LAST=0
     [ -f "$STAMP" ] && LAST=$(cat "$STAMP" 2>/dev/null || echo 0)
     if [ $((NOW - LAST)) -ge 604800 ]; then
         sleep 30
         chattr -i /data/adb/pif.prop 2>/dev/null
         if sh "$ARKAEL_MODDIR/autopif.sh" >/dev/null 2>&1 && [ -s /data/adb/pif.prop ]; then
-            cp -af /data/adb/pif.prop /data/adb/arkael_pif/pif.prop
-            touch /data/adb/arkael_pif/lock
+            cp -af /data/adb/pif.prop /data/adb/pif.prop
+            touch /data/adb/.arkael_pif_lock
             sh "$ARKAEL_MODDIR/apply_pif.sh"
             date +%s > "$STAMP"
         fi

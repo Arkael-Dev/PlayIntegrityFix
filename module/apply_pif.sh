@@ -1,8 +1,8 @@
 #!/bin/sh
 # usage: apply_pif.sh          -> apply master pif.prop if lock is on
 #        apply_pif.sh unlock   -> release lock (back to auto)
-DATA="/data/adb/arkael_pif"
-LOCK="$DATA/lock"
+DATA="/data/adb"
+LOCK="$DATA/.arkael_pif_lock"
 MASTER="$DATA/pif.prop"
 PIF="/data/adb/pif.prop"
 
