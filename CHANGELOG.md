@@ -113,3 +113,4 @@ Arkael Integrity Fix - fork by Arkael, based on Play Integrity Fix [INJECT] by c
 - Blank account sign-in status and broken app updates for ROMs A14+
 - Incorrect app variants may be served for all
 - Full Play Store crashes for some setups
+
