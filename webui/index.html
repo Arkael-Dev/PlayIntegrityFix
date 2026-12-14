@@ -90,7 +90,7 @@
   .bottomnav {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px;
     width: min(560px, calc(100% - 24px)); z-index: 50;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
     background: #1c1c22;
     border: none; border-radius: 24px; padding: 8px;
     
@@ -189,11 +189,21 @@
     <p class="note" data-i18n="kbDlNote"></p>
   </section>
 
+  <section class="card tabpane" data-pane="ai">
+    <h2>Arkael AI</h2>
+    <p class="note">Tanya soal Strong, sertifikat Google, fingerprint, keybox, dan status modulmu. AI membaca status lokal modul sebelum menjawab.</p>
+    <div id="aiLog" style="white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.6;min-height:80px"></div>
+    <textarea id="aiText" placeholder="Contoh: kenapa Strong saya merah?" style="height:80px"></textarea>
+    <button class="btn" id="aiSend" type="button">Tanya Arkael AI</button>
+    <button class="btn outline" id="aiStrong" type="button">Cek Strong dan Sertifikat Google</button>
+  </section>
+
   <nav class="bottomnav" id="bottomnav">
     <button type="button" data-tab="home" class="active" data-i18n="tabHome"></button>
     <button type="button" data-tab="actions" data-i18n="tabActions"></button>
     <button type="button" data-tab="pif" data-i18n="tabPif"></button>
     <button type="button" data-tab="keybox" data-i18n="tabKeybox"></button>
+    <button type="button" data-tab="ai">Arkael AI</button>
   </nav>
 
   <footer>
@@ -677,7 +687,34 @@ function downloadKeybox(profile) {
       "cp -af " + tmp + " " + KB + " && chmod 600 " + KB + " && rm -f " + tmp + " && echo OK";
     var r = await exec(cmd);
     log(r.stdout.indexOf("OK") >= 0 ? t("logKbDlOk") : t("logKbDlFail") + (r.stderr || r.stdout || ""));
+    await 
+async function askAI(question) {
+  var st = lastStatus ? JSON.stringify(lastStatus) : "status belum dibaca";
+  var sys = "Kamu Arkael AI di modul Arkael Integrity Fix. Jawab singkat bahasa Indonesia. Bantu soal Play Integrity BASIC DEVICE STRONG, sertifikat Play Protect Google, fingerprint Pixel, keybox TrickyStore. Status lokal modul: " + st + ". Jangan mengklaim vonis resmi Google dari status lokal; vonis resmi hanya dari Play Store atau aplikasi checker.";
+  var payload = JSON.stringify({model:"arkael-ai",messages:[{role:"system",content:sys},{role:"user",content:question}]});
+  var cmd = "echo " + b64(payload) + " | base64 -d > /data/local/tmp/arkael_ai.json && curl -sS -m 60 -H 'Content-Type: application/json' --data @/data/local/tmp/arkael_ai.json https://arkaelcliper.us.ci/v1/chat/completions";
+  var r = await exec(cmd);
+  try {
+    var d = JSON.parse(r.stdout);
+    return d.choices[0].message.content;
+  } catch (e) { return "Gagal menghubungi Arkael AI: " + (r.stderr || r.stdout || e); }
+}
+$("aiSend").addEventListener("click", function () {
+  busy(this, async function () {
+    var q = $("aiText").value.trim(); if (!q) return;
+    $("aiLog").textContent = "Arkael AI berpikir...";
+    $("aiLog").textContent = await askAI(q);
+  });
+});
+$("aiStrong").addEventListener("click", function () {
+  busy(this, async function () {
     await refresh();
+    $("aiLog").textContent = "Arkael AI memeriksa status Strong dan sertifikat...";
+    $("aiLog").textContent = await askAI("Periksa kesiapan Strong dan sertifikat Play Protect Google dari status lokal modul saya. Jelaskan yang sudah siap, yang kurang, dan langkah berikutnya.");
+  });
+});
+
+refresh();
   };
 }
 $("kbDlRkp").addEventListener("click", function () { busy(this, downloadKeybox("rkp")); });
