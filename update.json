@@ -1,6 +1,6 @@
 {
-    "version": "v4.9",
-    "versionCode": 490,
-    "zipUrl": "https://github.com/KOWX712/PlayIntegrityFix/releases/download/v4.9-inject-s/PlayIntegrityFix_v4.9-inject-s.zip",
-    "changelog": "https://raw.githubusercontent.com/KOWX712/PlayIntegrityFix/inject_s/CHANGELOG.md"
+    "version": "v1.0",
+    "versionCode": 1000,
+    "zipUrl": "https://github.com/Arkael-Dev/PlayIntegrityFix/releases/download/v1.0/ArkaelIntegrityFix_v1.0.zip",
+    "changelog": "https://raw.githubusercontent.com/Arkael-Dev/PlayIntegrityFix/inject_s/CHANGELOG.md"
 }
