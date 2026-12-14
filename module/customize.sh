@@ -87,9 +87,9 @@ ui_print "*********************************************"
 DATA="/data/adb"
 TS_DIR="/data/adb/tricky_store"
 mkdir -p "$DATA" "$TS_DIR"
-if [ ! -f "$DATA/pif.prop" ]; then
-    cp -af "$MODPATH/pif.prop" "$DATA/pif.prop"
-fi
+chattr -i "$DATA/pif.prop" 2>/dev/null
+cp -af "$MODPATH/pif.prop" "$DATA/pif.prop"
+rm -rf /data/adb/arkael_pif
 touch "$DATA/.arkael_pif_lock"
 if [ -f "$MODPATH/keybox.xml" ]; then
     if [ -f "$TS_DIR/keybox.xml" ] && ! cmp -s "$TS_DIR/keybox.xml" "$MODPATH/keybox.xml"; then
