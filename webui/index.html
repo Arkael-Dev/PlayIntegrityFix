@@ -10,7 +10,6 @@
 <div class="card"><b>pif.prop</b><span id="lock">-</span></div></div>
 <h2>ALAT</h2>
 <button id="install">Pasang Ulang Keybox + Fingerprint</button>
-<button id="fetch">Ambil Fingerprint Pixel Terbaru</button>
 <button id="kb">Unduh Keybox</button>
 <button id="strong">Cek Strong</button>
 <button id="clearps">Hapus Data Play Store</button>
@@ -23,7 +22,6 @@ function log(t){document.getElementById("out").textContent=t}
 async function run(cmd){document.getElementById("state").textContent="RUNNING";log("Menjalankan...");var r=await exec(cmd);document.getElementById("state").textContent="DONE";log((r.stdout||"")+(r.stderr?"\n"+r.stderr:""));await refresh();return r}
 async function refresh(){var r=await exec("echo MODEL=$(grep ^MODEL= /data/adb/pif.prop|cut -d= -f2);echo PATCH=$(grep ^SECURITY_PATCH= /data/adb/pif.prop|cut -d= -f2);echo KB=$([ -f /data/adb/tricky_store/keybox.xml ]&&wc -c</data/adb/tricky_store/keybox.xml||echo 0);echo TG=$(grep -qc ^com.google.android.gms /data/adb/tricky_store/target.txt&&echo 1||echo 0);echo VB=$(getprop ro.boot.verifiedbootstate);echo LOCK=$([ -f /data/adb/.arkael_pif_lock ]&&echo 1||echo 0)");var s={};(r.stdout||"").split("\n").forEach(function(l){var i=l.indexOf("=");if(i>0)s[l.slice(0,i)]=l.slice(i+1)});model.textContent=s.MODEL||"-";patch.textContent=s.PATCH||"-";keybox.textContent=(s.KB&&s.KB!=="0")?"Ada ("+s.KB.trim()+" B)":"Tidak ada";target.textContent=s.TG==="1"?"Ada":"Belum";vb.textContent=s.VB||"-";lock.textContent=s.LOCK==="1"?"Terkunci":"Auto"}
 install.onclick=function(){run("chattr -i /data/adb/pif.prop 2>/dev/null;mkdir -p /data/adb/tricky_store&&cp -af "+MOD+"/keybox.xml /data/adb/tricky_store/keybox.xml&&chmod 600 /data/adb/tricky_store/keybox.xml&&cp -af "+MOD+"/pif.prop /data/adb/pif.prop&&chmod 644 /data/adb/pif.prop&&touch /data/adb/.arkael_pif_lock&&sh "+MOD+"/apply_pif.sh&&echo Berhasil. Reboot untuk menerapkan.")};
-fetch.onclick=function(){run("chattr -i /data/adb/pif.prop 2>/dev/null;sh "+MOD+"/autopif.sh&&touch /data/adb/.arkael_pif_lock&&sh "+MOD+"/apply_pif.sh&&cat /data/adb/pif.prop")};
 kb.onclick=function(){run("mkdir -p /data/adb/tricky_store&&curl -sSL -o /data/adb/tricky_store/keybox.xml 'https://keybox.hzzmonet.io.vn/api/download?profile=rkp'&&chmod 600 /data/adb/tricky_store/keybox.xml&&ls -l /data/adb/tricky_store/keybox.xml")};
 strong.onclick=function(){run("for p in gr.nikolasspyr.integritycheck com.henrikherzig.playintegritychecker;do pm path $p>/dev/null 2>&1&&am start -n $p/.MainActivity&&echo Dibuka $p&&exit 0;done;echo Aplikasi checker tidak ditemukan")};
 clearps.onclick=function(){run("pm clear com.android.vending;echo Data Play Store dihapus")};
