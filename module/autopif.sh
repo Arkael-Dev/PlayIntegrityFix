@@ -140,19 +140,40 @@ spoofBuild=true; spoofProps=true; spoofProvider=false; spoofSignature=false; spo
 
 echo "- Dumping values to pif.prop ..."
 echo ""
+FINGERPRINT=$(echo "$FINGERPRINT" | sed 's/:CANARY\//:17\//')
 cat <<EOF | tee pif.prop
-FINGERPRINT=$FINGERPRINT
+# Build Fields
 MANUFACTURER=Google
 MODEL=$MODEL
+FINGERPRINT=$FINGERPRINT
+BRAND=google
+PRODUCT=$PRODUCT
+DEVICE=$DEVICE
+RELEASE=17
+ID=$ID
+INCREMENTAL=$INCREMENTAL
+TYPE=user
+TAGS=release-keys
 SECURITY_PATCH=$SECURITY_PATCH
 DEVICE_INITIAL_SDK_INT=$DEVICE_INITIAL_SDK_INT
-spoofBuild=$spoofBuild
-spoofProps=$spoofProps
-spoofProvider=$spoofProvider
-spoofSignature=$spoofSignature
-spoofVendingBuild=$spoofVendingBuild
-spoofVendingSdk=$spoofVendingSdk
-DEBUG=$DEBUG
+
+# System Properties
+ro.build.fingerprint=$FINGERPRINT
+ro.build.id=$ID
+ro.product.device=$DEVICE
+ro.product.name=$PRODUCT
+ro.build.version.security_patch=$SECURITY_PATCH
+ro.board.first_api_level=32
+ro.product.first_api_level=$DEVICE_INITIAL_SDK_INT
+
+# Advanced Settings
+spoofBuild=1
+spoofProps=1
+spoofProvider=0
+spoofSignature=0
+spoofVendingFinger=1
+spoofVendingSdk=0
+verboseLogs=0
 EOF
 
 cat "$TEMPDIR/pif.prop" > /data/adb/pif.prop
