@@ -705,10 +705,10 @@ $("btn-refresh").addEventListener("click", function () { busy(this, refresh); })
 $("btn-install").addEventListener("click", function () {
   busy(this, async function () {
     var cmd =
-      "mkdir -p " + TS + " " + DATA + " && " +
+      "chattr -i " + MASTER + " 2>/dev/null; mkdir -p " + TS + " " + DATA + " && " +
       "if [ -f " + KB + " ] && ! cmp -s " + KB + " " + MODDIR + "/keybox.xml; then cp -af " + KB + " " + KB + ".bak; fi && " +
       "cp -af " + MODDIR + "/keybox.xml " + KB + " && chmod 600 " + KB + " && " +
-      "[ -f " + MASTER + " ] || cp -af " + MODDIR + "/pif.prop " + MASTER + "; " +
+      "cp -af " + MODDIR + "/pif.prop " + MASTER + " && " +
       "chmod 644 " + MASTER + " && touch " + LOCK + " && " + APPLY + " && echo OK";
     var r = await exec(cmd);
     log(r.stdout.indexOf("OK") >= 0 ? t("logInstallOk") : t("logInstallFail") + (r.stderr || r.stdout));
