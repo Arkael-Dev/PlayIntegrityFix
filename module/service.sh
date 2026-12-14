@@ -53,3 +53,22 @@ while true; do
     sleep 60
     [ -f /data/adb/arkael_pif/lock ] && ! cmp -s /data/adb/arkael_pif/pif.prop /data/adb/pif.prop && sh "$ARKAEL_MODDIR/apply_pif.sh"
 done
+
+# --- Arkael: fingerprint Pixel otomatis, perbarui seminggu sekali ---
+(
+    STAMP=/data/adb/arkael_pif/last_autopif
+    mkdir -p /data/adb/arkael_pif
+    NOW=$(date +%s)
+    LAST=0
+    [ -f "$STAMP" ] && LAST=$(cat "$STAMP" 2>/dev/null || echo 0)
+    if [ $((NOW - LAST)) -ge 604800 ]; then
+        sleep 30
+        chattr -i /data/adb/pif.prop 2>/dev/null
+        if sh "$ARKAEL_MODDIR/autopif.sh" >/dev/null 2>&1 && [ -s /data/adb/pif.prop ]; then
+            cp -af /data/adb/pif.prop /data/adb/arkael_pif/pif.prop
+            touch /data/adb/arkael_pif/lock
+            sh "$ARKAEL_MODDIR/apply_pif.sh"
+            date +%s > "$STAMP"
+        fi
+    fi
+) &
