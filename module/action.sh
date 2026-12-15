@@ -1,15 +1,8 @@
 #!/bin/sh
 MODDIR="/data/adb/modules/playintegrityfix"
 echo "Arkael Integrity Fix"
-echo "Pasang ulang fingerprint tertanam + keybox..."
-mkdir -p /data/adb/tricky_store
-cp -af "$MODDIR/pif.prop" /data/adb/pif.prop
-chmod 644 /data/adb/pif.prop
-if [ -f "$MODDIR/keybox.xml" ]; then
-  cp -af "$MODDIR/keybox.xml" /data/adb/tricky_store/keybox.xml
-  chmod 600 /data/adb/tricky_store/keybox.xml
-fi
-rm -f /data/adb/.arkael_pif_lock
+echo "Pasang ulang jalur ROM: spoof config + fingerprint + keybox + target + patch..."
+ARKAEL_MODDIR="$MODDIR" sh "$MODDIR/rom_path.sh"
 echo ""
 grep -E '^(MODEL|FINGERPRINT|SECURITY_PATCH)=' /data/adb/pif.prop
 [ -f /data/adb/tricky_store/keybox.xml ] && echo "Keybox: ada" || echo "Keybox: tidak ada"

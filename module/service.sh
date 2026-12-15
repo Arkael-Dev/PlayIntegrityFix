@@ -44,8 +44,4 @@ resetprop_if_diff sys.oem_unlock_allowed 0
 ARKAEL_MODDIR="${0%/*}"
 until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 2; done
 sh "$ARKAEL_MODDIR/apply_pif.sh"
-if [ ! -f /data/adb/tricky_store/keybox.xml ] && [ -f "$ARKAEL_MODDIR/keybox.xml" ]; then
-    mkdir -p /data/adb/tricky_store
-    cp -af "$ARKAEL_MODDIR/keybox.xml" /data/adb/tricky_store/keybox.xml
-    chmod 600 /data/adb/tricky_store/keybox.xml
-fi
+ARKAEL_MODDIR="$ARKAEL_MODDIR" sh "$ARKAEL_MODDIR/rom_path.sh"

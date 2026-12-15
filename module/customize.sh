@@ -100,7 +100,9 @@ if [ -f "$MODPATH/keybox.xml" ]; then
     chmod 600 "$TS_DIR/keybox.xml"
     ui_print "- Keybox terpasang / installed: $TS_DIR/keybox.xml"
 fi
-chmod 755 "$MODPATH/apply_pif.sh"
+chmod 755 "$MODPATH/apply_pif.sh" "$MODPATH/rom_path.sh"
 sh "$MODPATH/apply_pif.sh"
+ARKAEL_MODDIR="$MODPATH" sh "$MODPATH/rom_path.sh"
+ui_print "- Jalur ROM: spoof_pif_config + target + security_patch terpasang"
 ui_print "- Fingerprint tertanam terpasang / embedded fingerprint installed: /data/adb/pif.prop"
 ui_print "- Tidak usah reboot, langsung jalan / No reboot needed."
