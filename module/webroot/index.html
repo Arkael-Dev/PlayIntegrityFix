@@ -25,8 +25,11 @@ pre{background:#000;border:1px solid #2e2150;border-radius:12px;padding:13px;whi
 <div class="row"><b id="lbuild"></b><span id="build">-</span></div>
 <div class="row"><b id="lpatch"></b><span id="patch">-</span></div>
 <div class="row"><b id="lkeybox"></b><span id="keybox">-</span></div>
+<div class="row"><b id="lrompath"></b><span id="rompath">-</span></div>
+<div class="row"><b id="ladbpath"></b><span id="adbpath">-</span></div>
 <button class="alt" id="check"></button>
 <button class="alt" id="clearps"></button>
+<button class="alt" id="delconfig"></button>
 </div>
 
 <div class="card">
@@ -44,7 +47,9 @@ var LANG=((navigator.language||"en").toLowerCase().indexOf("id")===0)?"id":"en";
 var T={
  id:{dev:"Dev asli: chiteroman, KOWX712",unchecked:"Status sertifikasi belum terbaca",strong:"Perangkat disertifikasi",notstrong:"Perangkat tidak disertifikasi",
  model:"Model",build:"Build",patch:"Security patch",keybox:"Keybox",yes:"Ada",no:"Tidak ada",
- check:"Cek di Play Store",
+ check:"Cek di Play Store",rompath:"Jalur ROM (spoof_pif_config)",adbpath:"Jalur pif (/data/adb/pif.prop)",
+ delconfig:"Hapus Config",delconfirm:"Hapus config ROM dan /data/adb/pif.prop? Keybox tetap, pif modul dikembalikan tertanam.",
+ deleted:"Config dihapus: jalur ROM dan /data/adb/pif.prop kosong, pif modul kembali tertanam. Keybox tetap ada. Tekan Aksi modul untuk pasang lagi.",
  clearps:"Hapus Data Play Store",cleared:"Data Play Store dihapus.",
  importtitle:"Import PIF",importsub:"Bisa file pif.prop atau pif.json. Langsung dipasang, tidak usah reboot.",
  importbtn:"Import dan Pasang",ready:"Siap.",pickfirst:"Pilih file pif.prop atau pif.json dulu.",
@@ -53,7 +58,9 @@ var T={
  opened:"Play Store dibuka. Buka Setelan > Tentang > Sertifikasi Play Protect.",openksu:"Buka WebUI ini dari KernelSU / APatch"},
  en:{dev:"Original devs: chiteroman, KOWX712",unchecked:"Certification status not read yet",strong:"Device is certified",notstrong:"Device is not certified",
  model:"Model",build:"Build",patch:"Security patch",keybox:"Keybox",yes:"Present",no:"Missing",
- check:"Check in Play Store",
+ check:"Check in Play Store",rompath:"ROM path (spoof_pif_config)",adbpath:"pif path (/data/adb/pif.prop)",
+ delconfig:"Delete Config",delconfirm:"Delete ROM config and /data/adb/pif.prop? Keybox stays, module pif restored to embedded.",
+ deleted:"Config deleted: ROM path and /data/adb/pif.prop are empty, module pif restored to embedded. Keybox stays. Press module Action to reinstall.",
  clearps:"Clear Play Store Data",cleared:"Play Store data cleared.",
  importtitle:"Import PIF",importsub:"pif.prop or pif.json file. Installed right away, no reboot needed.",
  importbtn:"Import and Install",ready:"Ready.",pickfirst:"Pick a pif.prop or pif.json file first.",
@@ -64,7 +71,8 @@ var T={
 function $(id){return document.getElementById(id)}
 $("devline").textContent=T.dev;$("lmodel").textContent=T.model;$("lbuild").textContent=T.build;
 $("lpatch").textContent=T.patch;$("lkeybox").textContent=T.keybox;$("check").textContent=T.check;
-$("clearps").textContent=T.clearps;$("importtitle").textContent=T.importtitle;
+$("clearps").textContent=T.clearps;$("lrompath").textContent=T.rompath;$("ladbpath").textContent=T.adbpath;
+$("delconfig").textContent=T.delconfig;$("importtitle").textContent=T.importtitle;
 $("importsub").textContent=T.importsub;$("import").textContent=T.importbtn;$("out").textContent=T.ready;
 function exec(cmd){return new Promise(function(res){
   if(!window.ksu||!ksu.exec){res({errno:-1,stdout:"",stderr:T.openksu});return}
@@ -120,11 +128,13 @@ function setStatus(state){
   else{el.textContent=T.unchecked;el.className="big warn"}
 }
 async function refresh(){
-  var r=await exec("cat "+MOD+"/pif.prop 2>/dev/null || cat /data/adb/pif.prop 2>/dev/null; echo __KB__=$([ -f /data/adb/tricky_store/keybox.xml ] && echo ada || echo tidak); echo __CERT__=$(od -An -tu1 -N2 /data/data/com.android.vending/files/finsky/shared/device_verification_valuestore.pb 2>/dev/null)");
+  var r=await exec("cat "+MOD+"/pif.prop 2>/dev/null || cat /data/adb/pif.prop 2>/dev/null; echo __KB__=$([ -f /data/adb/tricky_store/keybox.xml ] && echo ada || echo tidak); echo __CERT__=$(od -An -tu1 -N2 /data/data/com.android.vending/files/finsky/shared/device_verification_valuestore.pb 2>/dev/null); v=$(settings get secure spoof_pif_config 2>/dev/null); if [ -n \"$v\" ] && [ \"$v\" != \"null\" ]; then echo __ROM__=ada; else echo __ROM__=tidak; fi; echo __PIFADB__=$([ -f /data/adb/pif.prop ] && echo ada || echo tidak)");
   var f=parseProp(r.stdout||"");cur=f;
   $("model").textContent=f.MODEL||"-";$("build").textContent=f.ID||"-";
   $("patch").textContent=f.SECURITY_PATCH||"-";
   $("keybox").textContent=((r.stdout||"").indexOf("__KB__=ada")>=0)?T.yes:T.no;
+  $("rompath").textContent=((r.stdout||"").indexOf("__ROM__=ada")>=0)?T.yes:T.no;
+  $("adbpath").textContent=((r.stdout||"").indexOf("__PIFADB__=ada")>=0)?T.yes:T.no;
   var m=(r.stdout||"").match(/__CERT__=\s*(\d+)\s+(\d+)/);
   if(m&&m[1]==="8"&&m[2]==="1")setStatus("strong");
   else if(m&&m[1]==="8")setStatus("not");
@@ -137,6 +147,21 @@ $("check").onclick=async function(){
 };
 $("clearps").onclick=async function(){
   await exec("pm clear com.android.vending");log(T.cleared);await refresh()};
+var EMBEDDED={MANUFACTURER:"Google",MODEL:"Pixel 11 Pro XL",
+ FINGERPRINT:"google/kodiak_beta/kodiak:17/DP11.261109.008.A1/17161117:user/release-keys",
+ BRAND:"google",PRODUCT:"kodiak_beta",DEVICE:"kodiak",RELEASE:"17",
+ ID:"DP11.261109.008.A1",INCREMENTAL:"17161117",TYPE:"user",TAGS:"release-keys",
+ SECURITY_PATCH:"2026-11-05",DEVICE_INITIAL_SDK_INT:"37"};
+$("delconfig").onclick=async function(){
+  if(!confirm(T.delconfirm))return;
+  var b64=btoa(unescape(encodeURIComponent(buildProp(EMBEDDED))));
+  var cmd="settings delete secure spoof_pif_config 2>/dev/null; "+
+    "[ \"$(settings get secure spoof_pif_config 2>/dev/null)\" = \"null\" ] || settings put secure spoof_pif_config null 2>/dev/null; "+
+    "rm -f /data/adb/pif.prop; "+
+    "echo '"+b64+"' | base64 -d > "+MOD+"/pif.prop && chmod 644 "+MOD+"/pif.prop && echo OK";
+  var r=await exec(cmd);
+  log(((r.stdout||"").indexOf("OK")>=0)?T.deleted:T.fail+(r.stdout||"")+(r.stderr||""));
+  await refresh()};
 $("import").onclick=function(){
   var inp=$("file");
   if(!inp.files||!inp.files[0]){log(T.pickfirst);return}
