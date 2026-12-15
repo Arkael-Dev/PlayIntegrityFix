@@ -48,7 +48,7 @@ var T={
  id:{dev:"Dev asli: chiteroman, KOWX712",unchecked:"Status sertifikasi belum terbaca",strong:"Perangkat disertifikasi",notstrong:"Perangkat tidak disertifikasi",
  model:"Model",build:"Build",patch:"Security patch",keybox:"Keybox",yes:"Ada",no:"Tidak ada",
  check:"Cek di Play Store",rompath:"Jalur ROM (spoof_pif_config)",adbpath:"Jalur pif (/data/adb/pif.prop)",
- delconfig:"Hapus Config",delconfirm:"Hapus config ROM dan /data/adb/pif.prop? Keybox tetap, pif modul dikembalikan tertanam.",
+ delconfig:"Hapus Config",delsure:"Yakin Hapus",delconfirm:"Hapus config ROM dan /data/adb/pif.prop? Keybox tetap, pif modul dikembalikan tertanam. Tekan Yakin Hapus untuk lanjut.",
  deleted:"Config dihapus: jalur ROM dan /data/adb/pif.prop kosong, pif modul kembali tertanam. Keybox tetap ada. Tekan Aksi modul untuk pasang lagi.",
  clearps:"Hapus Data Play Store",cleared:"Data Play Store dihapus.",
  importtitle:"Import PIF",importsub:"Bisa file pif.prop atau pif.json. Langsung dipasang, tidak usah reboot.",
@@ -59,7 +59,7 @@ var T={
  en:{dev:"Original devs: chiteroman, KOWX712",unchecked:"Certification status not read yet",strong:"Device is certified",notstrong:"Device is not certified",
  model:"Model",build:"Build",patch:"Security patch",keybox:"Keybox",yes:"Present",no:"Missing",
  check:"Check in Play Store",rompath:"ROM path (spoof_pif_config)",adbpath:"pif path (/data/adb/pif.prop)",
- delconfig:"Delete Config",delconfirm:"Delete ROM config and /data/adb/pif.prop? Keybox stays, module pif restored to embedded.",
+ delconfig:"Delete Config",delsure:"Yes, Delete",delconfirm:"Delete ROM config and /data/adb/pif.prop? Keybox stays, module pif restored to embedded. Press Yes, Delete to continue.",
  deleted:"Config deleted: ROM path and /data/adb/pif.prop are empty, module pif restored to embedded. Keybox stays. Press module Action to reinstall.",
  clearps:"Clear Play Store Data",cleared:"Play Store data cleared.",
  importtitle:"Import PIF",importsub:"pif.prop or pif.json file. Installed right away, no reboot needed.",
@@ -152,8 +152,14 @@ var EMBEDDED={MANUFACTURER:"Google",MODEL:"Pixel 11 Pro XL",
  BRAND:"google",PRODUCT:"kodiak_beta",DEVICE:"kodiak",RELEASE:"17",
  ID:"DP11.261109.008.A1",INCREMENTAL:"17161117",TYPE:"user",TAGS:"release-keys",
  SECURITY_PATCH:"2026-11-05",DEVICE_INITIAL_SDK_INT:"37"};
+var delArmed=false,delTimer=null;
+function disarmDelete(){delArmed=false;if(delTimer)clearTimeout(delTimer);delTimer=null;
+  var b=$("delconfig");b.textContent=T.delconfig;b.className="alt"}
 $("delconfig").onclick=async function(){
-  if(!confirm(T.delconfirm))return;
+  if(!delArmed){delArmed=true;var b=$("delconfig");
+    b.textContent=T.delsure;b.className="";log(T.delconfirm);
+    delTimer=setTimeout(disarmDelete,5000);return}
+  disarmDelete();
   var b64=btoa(unescape(encodeURIComponent(buildProp(EMBEDDED))));
   var cmd="settings delete secure spoof_pif_config 2>/dev/null; "+
     "[ \"$(settings get secure spoof_pif_config 2>/dev/null)\" = \"null\" ] || settings put secure spoof_pif_config null 2>/dev/null; "+

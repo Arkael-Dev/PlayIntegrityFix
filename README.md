@@ -1,3 +1,5 @@
+![Arkael Integrity Fix](https://raw.githubusercontent.com/Arkael-Dev/PlayIntegrityFix/inject_s/webui/public/icon.jpg)
+
 # Arkael Integrity Fix
 
 Fork of [KOWX712/PlayIntegrityFix](https://github.com/KOWX712/PlayIntegrityFix) (branch `inject_s`), originally by **chiteroman** and **KOWX712**, maintained by **Arkael**.

@@ -1,3 +1,9 @@
+# Changelog
+
+## v1.2
+- ROM-path spoof config written by module
+- WebUI Hapus Config and path status
+
 # Arkael Integrity Fix v1.1
 
 - Real-time Play Protect certification status in the WebUI, read directly from Play Store data and auto-refreshed.
