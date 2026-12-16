@@ -1,39 +1,61 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=480, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Arkael Integrity Fix</title>
 <style>
-body{margin:0;background:#0b0614;color:#f3efff;font-family:system-ui,sans-serif}
-.wrap{max-width:520px;margin:auto;padding:22px 16px 40px}
-h1{font-size:25px;margin:0 0 4px}.accent{color:#c084fc}.sub{color:#a99fc4;font-size:13px;margin-bottom:20px}
-.card{background:#17102a;border:1px solid #2e2150;border-radius:14px;padding:16px;margin-bottom:14px}
-.big{font-size:21px;font-weight:700}.ok{color:#4ade80}.bad{color:#f87171}.warn{color:#facc15}
-.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #241a42;font-size:14px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{width:100%;max-width:100vw;overflow-x:hidden}
+body{font-family:system-ui,sans-serif;color:#fff;min-height:100vh;padding:14px;padding-bottom:60px;
+background:radial-gradient(circle at top left,#10203f 0%,transparent 35%),radial-gradient(circle at top right,#2a0a4a 0%,transparent 32%),radial-gradient(circle at bottom,#07111f 0%,#05060d 65%)}
+.wrap{width:100%;max-width:480px;margin:0 auto}
+.header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-size:clamp(24px,7vw,34px);font-weight:900;background:linear-gradient(135deg,#fff,#d8b4fe,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.live{padding:9px 14px;border-radius:999px;background:rgba(0,255,157,.12);border:1px solid rgba(0,255,157,.35);color:#7fffc5;font-size:13px;font-weight:800;animation:pulse 2s infinite;white-space:nowrap}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 rgba(0,255,157,0)}50%{box-shadow:0 0 20px rgba(0,255,157,.5)}}
+.sub{color:#a99fc4;font-size:13px;margin-bottom:16px}
+.card{background:rgba(16,21,39,.85);border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:20px 16px;margin-bottom:14px;box-shadow:0 15px 60px rgba(0,0,0,.45)}
+.ringwrap{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
+.ring{width:min(250px,78vw);height:min(250px,78vw);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;
+background:radial-gradient(circle,#0b1020 58%,transparent 59%),conic-gradient(from 210deg,#a855f7,#00e1ff,#00ff9d,#a855f7);animation:spinring 6s linear infinite}
+.ring::before{content:'';position:absolute;inset:14px;border-radius:50%;background:#0b1020}
+.ring>*{position:relative;z-index:1}
+@keyframes spinring{to{filter:hue-rotate(360deg)}}
+.ring .big{font-size:34px;font-weight:900;letter-spacing:1px}
+.ring .small{font-size:12px;color:#a99fc4;font-weight:700;letter-spacing:2px;margin-top:4px}
+.ok{color:#4ade80}.bad{color:#f87171}.warn{color:#facc15}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{background:rgba(19,27,49,.85);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px}
+.stat b{display:block;color:#8d95b3;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.stat span{font-size:16px;font-weight:800;word-break:break-word}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
 .row:last-child{border-bottom:0}.row b{color:#a99fc4;font-weight:500}
-button{display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:10px;background:linear-gradient(90deg,#a855f7,#d946ef);color:#fff;font-size:15px;font-weight:600}
-button.alt{background:#241a42}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-input[type=file]{width:100%;margin-top:10px;color:#f3efff}
-pre{background:#000;border:1px solid #2e2150;border-radius:12px;padding:13px;white-space:pre-wrap;word-break:break-word;min-height:52px;font-size:13px}
-.hidden{display:none}
+button{display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:999px;background:linear-gradient(90deg,#a855f7,#d946ef);color:#fff;font-size:15px;font-weight:700}
+button.alt{background:rgba(255,255,255,.08)}
+input[type=file]{width:100%;margin-top:10px;color:#fff}
+pre{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:13px;white-space:pre-wrap;word-break:break-word;min-height:52px;font-size:13px;color:#7fffc5}
+.big2{font-size:19px;font-weight:800}
 </style></head><body><div class="wrap">
-<h1>Arkael <span class="accent">Integrity Fix</span></h1>
+<div class="header"><h1>Arkael Integrity</h1><div class="live" id="clock">--:--:--</div></div>
 <div class="sub" id="devline"></div>
 
 <div class="card">
-<div class="big warn" id="strong">...</div>
-<div class="row"><b id="lmodel"></b><span id="model">-</span></div>
-<div class="row"><b id="lbuild"></b><span id="build">-</span></div>
-<div class="row"><b id="lpatch"></b><span id="patch">-</span></div>
-<div class="row"><b id="lkeybox"></b><span id="keybox">-</span></div>
+<div class="ringwrap"><div class="ring"><div class="big warn" id="strong">...</div><div class="small">PLAY INTEGRITY</div></div></div>
+<div class="grid">
+<div class="stat"><b id="lmodel"></b><span id="model">-</span></div>
+<div class="stat"><b id="lbuild"></b><span id="build">-</span></div>
+<div class="stat"><b id="lpatch"></b><span id="patch">-</span></div>
+<div class="stat"><b id="lkeybox"></b><span id="keybox">-</span></div>
+</div>
+<div style="margin-top:12px">
 <div class="row"><b id="lrompath"></b><span id="rompath">-</span></div>
 <div class="row"><b id="ladbpath"></b><span id="adbpath">-</span></div>
+</div>
 <button class="alt" id="check"></button>
 <button class="alt" id="clearps"></button>
 <button class="alt" id="delconfig"></button>
 </div>
 
 <div class="card">
-<div class="big" id="importtitle"></div>
+<div class="big2" id="importtitle"></div>
 <div class="sub" id="importsub" style="margin:6px 0 0"></div>
 <input type="file" id="file" accept=".prop,.json,text/plain,application/json">
 <button id="import"></button>
@@ -45,7 +67,7 @@ pre{background:#000;border:1px solid #2e2150;border-radius:12px;padding:13px;whi
 var seq=0, MOD="/data/adb/modules/playintegrityfix";
 var LANG=((navigator.language||"en").toLowerCase().indexOf("id")===0)?"id":"en";
 var T={
- id:{dev:"Dev asli: chiteroman, KOWX712",unchecked:"Status sertifikasi belum terbaca",strong:"Perangkat disertifikasi",notstrong:"Perangkat tidak disertifikasi",
+ id:{dev:"Dev asli: chiteroman, KOWX712",unchecked:"Status sertifikasi belum terbaca",strong:"STRONG",notstrong:"TIDAK STRONG",
  model:"Model",build:"Build",patch:"Security patch",keybox:"Keybox",yes:"Ada",no:"Tidak ada",
  check:"Cek di Play Store",rompath:"Jalur ROM (spoof_pif_config)",adbpath:"Jalur pif (/data/adb/pif.prop)",
  delconfig:"Hapus Config",delsure:"Yakin Hapus",delconfirm:"Hapus config ROM dan /data/adb/pif.prop? Keybox tetap, pif modul dikembalikan tertanam. Tekan Yakin Hapus untuk lanjut.",
@@ -56,7 +78,7 @@ var T={
  installed:"Terpasang: ",noreboot:"\nTidak usah reboot. Cek sertifikasi di Play Store.",
  fail:"Gagal pasang.\n",importfail:"Import gagal: ",nochecker:"Play Store tidak ditemukan",
  opened:"Play Store dibuka. Buka Setelan > Tentang > Sertifikasi Play Protect.",openksu:"Buka WebUI ini dari KernelSU / APatch"},
- en:{dev:"Original devs: chiteroman, KOWX712",unchecked:"Certification status not read yet",strong:"Device is certified",notstrong:"Device is not certified",
+ en:{dev:"Original devs: chiteroman, KOWX712",unchecked:"Certification status not read yet",strong:"STRONG",notstrong:"NOT STRONG",
  model:"Model",build:"Build",patch:"Security patch",keybox:"Keybox",yes:"Present",no:"Missing",
  check:"Check in Play Store",rompath:"ROM path (spoof_pif_config)",adbpath:"pif path (/data/adb/pif.prop)",
  delconfig:"Delete Config",delsure:"Yes, Delete",delconfirm:"Delete ROM config and /data/adb/pif.prop? Keybox stays, module pif restored to embedded. Press Yes, Delete to continue.",
@@ -186,6 +208,9 @@ $("import").onclick=function(){
   };
   reader.readAsText(inp.files[0]);
 };
+function tickClock(){var d=new Date();var p=function(n){return (n<10?"0":"")+n};
+ $("clock").textContent=p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds())}
+tickClock();setInterval(tickClock,1000);
 refresh();
 document.addEventListener("visibilitychange",function(){if(!document.hidden)refresh()});
 setInterval(refresh,5000);
